@@ -63,6 +63,17 @@ def record(b):
     assert abs(got-end)<1.5,(b['id'],got,end)
     words=sum(len(s.split()) for s in S);assert 1.6<words/end<4.2,(b['id'],'odd speaking rate',words/end)
     b['o']=off;b['d']=[round(y-x) for x,y in zip(off,off[1:]+[end])]
+def frames(d):
+    B=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];p=n=0
+    while p<len(d)-4 and d[p]==255: p+=72000*B[d[p+2]>>4]//24000+(d[p+2]>>1&1);n+=1
+    return n
+def intro(b,say):
+    """Adds the spoken "From <title>." used in the daily review to the end of audio/intros.mp3."""
+    import numpy as np,soundfile as sf
+    a,sr=K.create(f"From {say.rstrip('.')}.",voice='am_michael',speed=1.0,lang='en-us')
+    a=np.clip(a*min(.145/np.sqrt((a[np.abs(a)>.02]**2).mean()),.89/np.abs(a).max()),-1,1);a=np.concatenate([np.zeros(int(sr*.25)),a,np.zeros(int(sr*.3))])
+    w='/tmp/intro.wav';sf.write(w,a,24000);subprocess.run(['ffmpeg','-y','-loglevel','error','-i',w,'-ar','24000','-ac','1','-b:a','40k','-write_xing','0','-id3v2_version','0','/tmp/intro.mp3'],check=True)
+    old=open('audio/intros.mp3','rb').read();new=open('/tmp/intro.mp3','rb').read();b['w']=[frames(old),frames(new)];open('audio/intros.mp3','wb').write(old+new)
 def main():
     a=sys.argv[1:]
     if a==['--build']: return build()
@@ -78,7 +89,7 @@ def main():
         b={'id':slug(x['title']),'t':x['title'],'a':x['author'],'c':x['subject'],'r':{'gist':x['gist'],'points':x['points'],'do':x['do']},'n':datetime.date.today().isoformat()}
         if x.get('thin'): b['thin']=1
         if x.get('say'): b['say']=x['say']
-        record(b);b.pop('say',None)
+        record(b);intro(b,b.pop('say',b['t']))
         cov[b['id']]=make(len(cov),x['icon'],x['icon2'],len(b['t'])>34);used.append(x['icon']);lib.append(b)
         open('library.json','w',encoding='utf-8').write('[\n'+',\n'.join(json.dumps(k,ensure_ascii=False) for k in lib)+'\n]\n')
         json.dump(cov,open('covers.json','w'),separators=(',',':'));json.dump(used,open(H+'/icons_used.json','w'))
