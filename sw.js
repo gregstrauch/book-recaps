@@ -1,5 +1,5 @@
 // Keeps the app itself available offline. Recordings are saved by the page and never pass through here.
-const V='recaps-fb8e57ee',CORE=["./", "index.html", "library.json", "covers.json", "manifest.json", "icon-180.png", "icon-512.png"];
+const V='recaps-3ff5215c',CORE=["./", "index.html", "library.json", "covers.json", "manifest.json", "icon-180.png", "icon-512.png"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/audio/'))return;
