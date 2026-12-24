@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Book recaps"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex">
-<style>:root{padding:env(safe-area-inset-top,0px) 0 0}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<style>:root{padding:env(safe-area-inset-top,0px) 0 0}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><script>window.RV="recaps-cfb44952"</script></head><body>
 <title>Book recaps</title>
 <meta name="claude:search" content="A personal audiobook recap app, like Deepstash for your own library. Browse 270 books by subject, pick an illustrated cover, listen to three to five key ideas per book in two to eight minutes, search inside the ideas, save books for later and check them off as read. Colorful illustrated covers, aubergine header, tab bar and player.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -43,7 +43,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 section{padding-top:28px}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.hd h2{font-size:23px}
 .all{color:var(--hot);font-weight:600;min-height:44px;padding:0;white-space:nowrap}
-.sh{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px max(5vw,16px) 12px;scroll-padding-inline:max(5vw,16px)}
+.sh{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px max(5vw,16px) 12px;scroll-padding-inline:max(5vw,16px)}.sh.cap{scroll-padding-inline:max(5vw,16px,calc((100vw - 1160px)/2))}
 .sh::-webkit-scrollbar{display:none}.sh .tile{flex:0 0 146px;scroll-snap-align:start}
 .shelf{content-visibility:auto;contain-intrinsic-size:auto 270px}
 .ar{display:none;gap:6px}.ar button{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center}
@@ -168,7 +168,7 @@ function results(){const s=q.trim().toLowerCase(),R=$('#qr');if(!R)return;
  R.innerHTML=(B.length?`<div class="hd"><h2>${B.length} ${B.length==1?'book':'books'}</h2></div><div class="grid" style="margin-bottom:30px">${B.slice(0,30).map(tile).join('')}</div>`:'')+(H.length?`<div class="hd"><h2>${H.length} ${H.length==1?'idea':'ideas'}</h2></div><div class="hits">${H.slice(0,40).map(h=>`<button class="hit" data-b="${esc(h.k.id)}" data-i="${h.i}">${cover(h.k)}<span><strong>${esc(parts(h.k)[h.i].t)}</strong><small>${esc(h.k.t)}</small><small>${esc(snip(h))}</small></span></button>`).join('')}</div>${H.length>40?'<p class="note" style="margin-top:12px">Showing the first 40. Add a word to narrow it.</p>':''}`:'')||'<p class="note">No matches. Check the spelling or try a shorter word.</p>'}
 let tab='';
 function mine(){const S={going:['In progress',books.filter(k=>pos[k.id]&&!done[k.id]),'Books you’ve started show up here.'],saved:['Saved',books.filter(k=>saved[k.id]),'Tap Save on any book to keep it here.'],done:['Read',books.filter(k=>done[k.id]),'Tap Mark as read on a book and it moves here.'],todo:['Not read',books.filter(k=>!done[k.id]),'You’ve read them all.']};tab=tab||(S.going[1].length?'going':S.saved[1].length?'saved':'todo');const L=S[tab];
- return head('My books',`<p>${S.done[1].length} of ${books.length} read</p>`)+`<section class="in"><div class="w"><div class="chips" style="margin-bottom:18px">${Object.entries(S).map(([a,b])=>`<button class="chip" data-tab="${a}" aria-pressed="${a==tab}">${b[0]} ${b[1].length}</button>`).join('')}</div>${L[1].length?`<div class="grid">${L[1].map(tile).join('')}</div>`:`<p class="note">${L[2]}</p>`}
+ return head('My books',`<p>${S.done[1].length} of ${books.length} read</p>`)+`<section class="in"><div class="w"><p class="note" id="off" style="margin-bottom:12px" hidden></p><div class="chips" style="margin-bottom:18px">${Object.entries(S).map(([a,b])=>`<button class="chip" data-tab="${a}" aria-pressed="${a==tab}">${b[0]} ${b[1].length}</button>`).join('')}</div>${L[1].length?`<div class="grid">${L[1].map(tile).join('')}</div>`:`<p class="note">${L[2]}</p>`}
  ${db?`<details><summary>Add a book</summary><form id="add"><input id="bt" required maxlength="120" placeholder="Title" aria-label="Title"><input id="ba" maxlength="100" placeholder="Author" aria-label="Author"><button class="b go">Add to shelf</button></form><p class="err" id="ae"></p></details>`:''}</div></section>`}
 function book(k){const P=parts(k),d=done[k.id],p=pos[k.id],c=CATS.find(c=>c[1]==k.c),L=catBooks(c),n=L.indexOf(k),like=[...L.slice(n+1),...L.slice(0,n)].slice(0,12);
  let body;
@@ -192,7 +192,7 @@ function draw(){const h=location.hash.slice(1),k=cur(),c=CATS.find(c=>'subject-'
  if(h=='search'){$('#q').value=q;results()}if(c)$('#so').value=sort;
  const on=k?(trail.findLast?.(x=>!x.startsWith('b-'))??''):h,t=on.startsWith('subject-')||on=='browse'?'browse':on=='search'||on=='mine'?on:'';
  $('#nav').innerHTML=[['','home','Home'],['browse','grid','Subjects'],['search','find','Search'],['mine','mark','My books']].map(x=>`<button data-tabgo="${x[0]}" ${x[0]==t?'aria-current="page"':''}>${ic(x[1])}${x[2]}</button>`).join('');
- mark()}
+ mark();off()}
 function route(){const h=location.hash.slice(1);if(at!=null&&at!=h){if(trail[trail.length-1]==h)trail.pop();else trail.push(at);trail=trail.slice(-30)}
  const fresh=at!=h;at=h;$('#np').hidden=true;document.body.classList.remove('lock');draw();
  if(fresh){if(jump!=null){$('#part-'+jump)?.scrollIntoView();jump=null}else scrollTo(0,back?Y[h]||0:0)}back=false}
@@ -213,12 +213,28 @@ function save(i,t){if(!P)return;pos[P.k.id]={i,t:t||0,at:Date.now()};ls.set('pos
 function start(k,i,t=0){const x=parts(k);if(!x[i])return;const nw=P?.k!=k;stopVoice();P={k,i,v:!k.d};$('#mini').hidden=false;document.body.classList.add('playing');
  if(nw||!$('#nc').innerHTML){$('#mc').innerHTML=$('#nc').innerHTML=cover(k)}
  $('#sk').hidden=$('#bk').hidden=$('#fw').hidden=P.v;save(i,t);
- if(P.v){au.pause();speak()}else{const src=`audio/${k.id}.mp3`,to=k.o[i]+t;if(au.dataset.f==src&&au.readyState>0)au.currentTime=to;else{au.dataset.f=src;au.src=src;au.playbackRate=au.defaultPlaybackRate=rate;if(to)au.addEventListener('loadedmetadata',()=>{au.currentTime=to},{once:true})}
-  au.play().catch(e=>{if(e.name!='AbortError')say('Tap play to start.');mark()})}
+ if(P.v){au.pause();speak()}else{const to=k.o[i]+t;if(ld?.id==k.id&&au.readyState>0&&!au.error){seek(to);if(ld.live)playIt()}else load(k,to)}
  media();mark()}
+/* loading: straight from the web first, then a full download, then the copy saved on this device */
+let ld=null,url=null;
+const file=k=>`audio/${k.id}.mp3`,store=()=>'caches' in window?caches.open('recaps-audio').catch(()=>null):Promise.resolve(null);
+const can=t=>t<1||au.seekable.length&&au.seekable.end(au.seekable.length-1)>=t-2;
+function seek(t){t=Math.max(0,Math.min(au.duration||t,t));if(!ld||ld.w>0||can(t))au.currentTime=t;else{ld.live=false;ld.to=t;ld.w=1;say('Loading…');attempt(ld,true)}}
+const playIt=()=>au.play().catch(e=>{if(e.name=='NotAllowedError'){say('Tap play to start.');mark()}});
+const WAY=[async k=>file(k),
+ async k=>{const c=await store(),h=await c?.match(file(k)),x=h||await fetch(file(k),{cache:'reload'});if(!x.ok)throw 0;const b=await x.blob();if(url)URL.revokeObjectURL(url);return url=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))},
+ async k=>{const x=await fetch(file(k)),b=await x.blob();return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.replace(/^data:[^,]*,/,'data:audio/mpeg;base64,'));f.onerror=no;f.readAsDataURL(b)})}];
+function load(k,to){ld={id:k.id,to,w:navigator.onLine===false?1:0,e:''};say('Loading…');attempt(ld,true)}
+async function attempt(L,tap){if(L!=ld)return;if(L.w>=WAY.length){say(`The audio didn’t load (${L.e||'no answer'}). Check your connection and tap play.`);ld=null;mark();return}
+ const w=L.w;clearTimeout(L.t);L.t=setTimeout(()=>{if(L==ld&&L.w==w&&au.readyState<1){L.e+=' slow'+w;L.w++;attempt(L)}},w?20000:7000);
+ try{let src;if(w==0)src=file(by[L.id]);else{if(tap){au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';au.play().catch(()=>{})}src=await WAY[w](by[L.id])}
+  if(L!=ld||L.w!=w)return;L.live=true;au.src=src;au.playbackRate=au.defaultPlaybackRate=rate;playIt()}
+ catch{if(L==ld&&L.w==w){L.e+=' net'+w;L.w++;attempt(L)}}}
+au.onloadedmetadata=()=>{if(!ld?.live)return;clearTimeout(ld.t);if(P&&!P.end&&!P.v&&ld.to){const t=ld.to;ld.to=0;seek(t)}};
+au.onplaying=()=>{if(P?.msg&&!P.end){P.msg='';mark()}};
 function step(d){if(!P)return;const n=P.i+d;if(n>=0&&n<parts(P.k).length)start(P.k,n);else if(d>0)finish()}
 function finish(){const k=P.k;au.pause();stopVoice();delete pos[k.id];ls.set('pos',pos);P={k,i:0,v:P.v,end:1};say(done[k.id]?k.t:k.t+'. Mark it as read?');mark()}
-function toggle(){if(!P)return;if(P.end)return start(P.k,0);if(P.v){if(voiceOn){stopVoice();mark()}else speak()}else au.paused?au.play().catch(()=>{}):au.pause()}
+function toggle(){if(!P)return;if(P.end)return start(P.k,0);if(P.v){if(voiceOn){stopVoice();mark()}else speak()}else if(!ld||ld.id!=P.k.id||au.error)start(P.k,P.i,pos[P.k.id]?.t||0);else au.paused?playIt():au.pause()}
 function stopVoice(){run++;voiceOn=false;tts?.stop().catch(()=>{});try{speechSynthesis.cancel()}catch{}}
 async function speak(){const me=++run,x=parts(P.k)[P.i],line=x.t+'. '+x.x;voiceOn=true;mark();
  try{if(tts)await tts.speak(line.match(/[\s\S]{1,1800}(?:\s|$)/g).map(text=>({text})),{rate:Math.min(1.500,rate),language:'en'});
@@ -226,19 +242,19 @@ async function speak(){const me=++run,x=parts(P.k)[P.i],line=x.t+'. '+x.x;voiceO
   else throw{code:'unavailable'};
   if(me==run)step(1)}catch(e){if(me!=run)return;voiceOn=false;if(e?.code!='stopped')say(e?.code=='rate_limited'?'Reading aloud hit its limit. Try again later.':'Reading aloud isn’t available here. The text is on the page.');mark()}}
 function media(){if(!('mediaSession' in navigator)||P.v)return;try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:parts(P.k)[P.i].t,artist:P.k.t,album:'Book recaps',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
- const H={play:()=>au.play(),pause:()=>au.pause(),previoustrack:()=>step(-1),nexttrack:()=>step(1),seekbackward:()=>{au.currentTime-=15},seekforward:()=>{au.currentTime+=30}};for(const a in H)try{m.setActionHandler(a,H[a])}catch{}}catch{}}
-au.onplay=au.onpause=()=>{if(P&&!au.paused)P.msg='';mark();if(P&&!P.end&&au.paused&&!au.ended)save(P.i,Math.max(0,au.currentTime-base()))};
+ const H={play:()=>au.play(),pause:()=>au.pause(),previoustrack:()=>step(-1),nexttrack:()=>step(1),seekbackward:()=>seek(au.currentTime-15),seekforward:()=>seek(au.currentTime+30)};for(const a in H)try{m.setActionHandler(a,H[a])}catch{}}catch{}}
+au.onplay=au.onpause=()=>{mark();if(P&&!P.end&&au.paused&&!au.ended&&au.readyState>1&&ld?.live&&!ld.to)save(P.i,Math.max(0,au.currentTime-base()))};
 au.onended=()=>P&&!P.end&&finish();
-au.onerror=()=>{if(P&&!P.v)say('The audio didn’t load. Check your connection and tap play.')};
-au.ontimeupdate=()=>{if(!P||P.end||P.v)return;const o=P.k.o;if(!au.seeking&&au.readyState>1){let n=0;while(n<o.length-1&&au.currentTime+.050>=o[n+1])n++;if(n!=P.i){P.i=n;media();mark()}}
+au.onerror=()=>{const L=ld;if(!P||P.v||!L?.live)return;L.live=false;L.e+=' '+L.w+(au.error?.code||'');L.w++;attempt(L)};
+au.ontimeupdate=()=>{if(!P||P.end||P.v||!ld?.live||ld.to)return;const o=P.k.o;if(!au.seeking&&au.readyState>1){let n=0;while(n<o.length-1&&au.currentTime+.050>=o[n+1])n++;if(n!=P.i){P.i=n;media();mark()}}
  const d=au.duration||total(P.k);if(!seeking){$('#rg').max=d;$('#rg').value=au.currentTime;$('#t0').textContent=mm(au.currentTime)}$('#t1').textContent=mm(d);$('#mb').style.width=au.currentTime/d*100+'%';if((au.currentTime|0)%10==5)save(P.i,Math.max(0,au.currentTime-base()))};
-$('#rg').oninput=e=>{seeking=true;$('#t0').textContent=mm(e.target.value)};$('#rg').onchange=e=>{au.currentTime=+e.target.value;seeking=false};
+$('#rg').oninput=e=>{seeking=true;$('#t0').textContent=mm(e.target.value)};$('#rg').onchange=e=>{seek(+e.target.value);seeking=false};
 $('#pv').innerHTML=ic('prev');$('#nx').innerHTML=ic('next');$('#mx').innerHTML=ic('x');$('#nd').innerHTML=ic('down')+'Close';$('#sp').textContent='Speed '+rate+'×';
-$('#pv').onclick=()=>P&&!P.v&&au.currentTime-base()>4?au.currentTime=base():step(-1);$('#nx').onclick=()=>step(1);$('#pp').onclick=$('#mp').onclick=toggle;$('#bk').onclick=()=>au.currentTime-=15;$('#fw').onclick=()=>au.currentTime=Math.min(au.duration||0,au.currentTime+30);
+$('#pv').onclick=()=>P&&!P.v&&au.currentTime-base()>4?seek(base()):step(-1);$('#nx').onclick=()=>step(1);$('#pp').onclick=$('#mp').onclick=toggle;$('#bk').onclick=()=>seek(au.currentTime-15);$('#fw').onclick=()=>seek(au.currentTime+30);
 $('#sp').onclick=()=>{const R=[1,1.250,1.500,1.750,2,.8];rate=R[(R.indexOf(rate)+1)%R.length];ls.set('rate',rate);au.playbackRate=au.defaultPlaybackRate=rate;tts?.setRate?.(Math.min(1.500,rate));$('#sp').textContent='Speed '+rate+'×'};
 const sheet=o=>{$('#np').hidden=!o;document.body.classList.toggle('lock',o);(o?$('#nd'):$('#mo')).focus({preventScroll:true})};
 $('#mo').onclick=()=>P&&sheet(true);$('#nd').onclick=()=>sheet(false);$('#nb2').onclick=()=>{const h='b-'+P.k.id;sheet(false);go(h)};$('#nr').onclick=()=>P&&setDone(P.k.id);
-$('#mx').onclick=()=>{if(P&&!P.end)save(P.i,P.v?0:Math.max(0,au.currentTime-base()));stopVoice();au.pause();P=null;$('#mini').hidden=true;document.body.classList.remove('playing');refresh()};
+$('#mx').onclick=()=>{if(P&&!P.end)save(P.i,P.v?0:Math.max(0,au.currentTime-base()));stopVoice();au.pause();P=null;ld=null;$('#mini').hidden=true;document.body.classList.remove('playing');refresh()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#np').hidden)sheet(false);const s=e.target.closest?.('.sh');if(s&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();s.scrollBy({left:(e.key=='ArrowLeft'?-1:1)*320,behavior:'smooth'})}});
 
 /* saving */
@@ -286,10 +302,15 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='rw')w
 function addBook(id,x){if(by[id])return;by[id]={id,t:String(x.t),a:String(x.a||''),c:'Added'};books.push(by[id])}
 addEventListener('hashchange',route);
 
+/* phone version: save recordings quietly, one at a time, without getting in the way of playback */
+let kept=0;const off=()=>{const e=$('#off');if(e&&window.RV){e.hidden=false;e.textContent=kept<OFF?`Saving for offline: ${kept} of ${OFF} recordings. Keep the app open on Wi-Fi.`:'All recordings are saved on this device for offline listening.'}};let OFF=0;
+async function keepAll(){const c=await store();if(!c)return;navigator.storage?.persist?.().catch(()=>{});const L=books.filter(k=>k.o);OFF=L.length;let miss=0;
+ for(const k of L){const f=file(k);try{if(!await c.match(f)){const old=await caches.match(f);if(old)await c.put(f,old);else{while(ld&&au.readyState<3&&!au.paused)await new Promise(r=>setTimeout(r,1500));const x=await fetch(f);if(x.status!=200)throw 0;await c.put(f,x)}}kept++}catch{if(++miss>4)break}if(kept%5==0||kept==OFF)off()}
+ if(kept==OFF)for(const n of await caches.keys())if(n.startsWith('recaps-')&&n!='recaps-audio'&&n!=window.RV)caches.delete(n)}
 (async()=>{
  const get=u=>fetch(u).then(r=>r.json());
  try{[books,CV]=await Promise.all([get('library.json'),get('covers.json').catch(()=>({}))])}catch{$('#app').innerHTML=head('Book recaps','<p>Your shelf didn’t load. Check your connection and reload.</p>');return}
- books.forEach(k=>by[k.id]=k);route();
+ books.forEach(k=>by[k.id]=k);route();if(window.RV)setTimeout(keepAll,4000);
  const C=window.claude;if(!C?.use)return;const use=n=>C.use(n).catch(()=>null);
  use('sample').then(s=>{sample=s;s&&refresh()});use('tts').then(t=>{tts=t});use('assets').then(a=>{assets=a;a&&refresh()});
  db=await use('db');if(!db)return;refresh();
