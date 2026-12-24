@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Book recaps"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex">
-<style>:root{padding:env(safe-area-inset-top,0px) 0 0}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><script>window.RV="recaps-cfb44952"</script></head><body>
+<style>:root{padding:env(safe-area-inset-top,0px) 0 0}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><script>window.RV="recaps-88ff7b58"</script></head><body>
 <title>Book recaps</title>
 <meta name="claude:search" content="A personal audiobook recap app, like Deepstash for your own library. Browse 270 books by subject, pick an illustrated cover, listen to three to five key ideas per book in two to eight minutes, search inside the ideas, save books for later and check them off as read. Colorful illustrated covers, aubergine header, tab bar and player.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -244,7 +244,7 @@ async function speak(){const me=++run,x=parts(P.k)[P.i],line=x.t+'. '+x.x;voiceO
 function media(){if(!('mediaSession' in navigator)||P.v)return;try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:parts(P.k)[P.i].t,artist:P.k.t,album:'Book recaps',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
  const H={play:()=>au.play(),pause:()=>au.pause(),previoustrack:()=>step(-1),nexttrack:()=>step(1),seekbackward:()=>seek(au.currentTime-15),seekforward:()=>seek(au.currentTime+30)};for(const a in H)try{m.setActionHandler(a,H[a])}catch{}}catch{}}
 au.onplay=au.onpause=()=>{mark();if(P&&!P.end&&au.paused&&!au.ended&&au.readyState>1&&ld?.live&&!ld.to)save(P.i,Math.max(0,au.currentTime-base()))};
-au.onended=()=>P&&!P.end&&finish();
+au.onended=()=>P&&!P.end&&!P.v&&ld?.live&&!au.currentSrc.startsWith('data:audio/wav')&&finish();
 au.onerror=()=>{const L=ld;if(!P||P.v||!L?.live)return;L.live=false;L.e+=' '+L.w+(au.error?.code||'');L.w++;attempt(L)};
 au.ontimeupdate=()=>{if(!P||P.end||P.v||!ld?.live||ld.to)return;const o=P.k.o;if(!au.seeking&&au.readyState>1){let n=0;while(n<o.length-1&&au.currentTime+.050>=o[n+1])n++;if(n!=P.i){P.i=n;media();mark()}}
  const d=au.duration||total(P.k);if(!seeking){$('#rg').max=d;$('#rg').value=au.currentTime;$('#t0').textContent=mm(au.currentTime)}$('#t1').textContent=mm(d);$('#mb').style.width=au.currentTime/d*100+'%';if((au.currentTime|0)%10==5)save(P.i,Math.max(0,au.currentTime-base()))};
