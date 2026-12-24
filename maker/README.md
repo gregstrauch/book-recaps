@@ -34,3 +34,7 @@ To change the app itself, edit `maker/page.html` and run `python3 maker/add_book
 - Only ideas you can support from sources about this book. Never invent an example, number or quote. If you can't tell which book it is, or can't find what it says, don't add it: put it in `skipped.json`.
 - Say plainly where a health, money or political claim is disputed. For fiction, give the story's setup and its themes and don't spoil the ending.
 - Never use the words unlock, effortless or elevate, in any form.
+
+## Updating the copy inside Claude
+
+The artifact refuses a publish that replaces files you haven't read in the same session. Read the page first, then read its `library.json` and `covers.json` with `paths`, check that the repo's versions contain everything they do, and only then publish. `test.py` needs nothing else running on port 8142.
