@@ -38,3 +38,5 @@ To change the app itself, edit `maker/page.html` and run `python3 maker/add_book
 ## Updating the copy inside Claude
 
 The artifact refuses a publish that replaces files you haven't read in the same session. Read the page first, then read its `library.json` and `covers.json` with `paths`, check that the repo's versions contain everything they do, and only then publish. `test.py` needs nothing else running on port 8142.
+
+Tool names differ between sessions. If there is no `Artifact` tool, use the claude-artifacts tools: `list_files` first, then `publish_files` with `slug`, `base_version` and only the changed files (`index.html` from `maker/page.html`, `library.json`, `covers.json`, new `audio/<id>.mp3`), leaving everything else in place. If there is no `add_repo` tool and the repo is already cloned, use that clone after `git pull`; a scheduled run was confirmed able to push from it.
