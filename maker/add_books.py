@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Adds books to the app: checks them, records them, draws covers, rebuilds the app files.
+  python3 maker/add_books.py --check new.json   check only
+  python3 maker/add_books.py new.json           add everything (about 1 minute of work per minute of audio)
+  python3 maker/add_books.py --resume new.json  carry on after an interrupted run
+  python3 maker/add_books.py --build            only rebuild index.html and sw.js from maker/page.html
+See maker/README.md."""
+import json,sys,os,re,subprocess,hashlib,datetime
+H=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(H);os.chdir(R)
+SUBJ=['Business','Leadership','Sales & marketing','Money','Personal growth','Focus & habits','Relationships','Health','Thinking','Stories & world']
+BAD=re.compile(r'\b(unlock\w*|effortless\w*|elevat\w*)\b',re.I)
+slug=lambda t:re.sub(r'[^a-z0-9]+','-',t.lower().replace("'",'').replace('’','')).strip('-')[:60]
+norm=lambda t:re.sub(r'^(the|an?) ','',re.sub(r'[^a-z0-9 ]+','',t.lower().split(':')[0].replace('&','and'))).strip()
+load=lambda f:json.load(open(f,encoding='utf-8'))
+def build():
+    head=open(H+'/shell_head.html').read();page=open(H+'/page.html').read().replace("<title>Greg's book recaps</title>",'<title>Book recaps</title>')
+    tail="<script>if('serviceWorker' in navigator){const n=navigator.serviceWorker,had=n.controller;n.register('sw.js');n.addEventListener('controllerchange',()=>{if(had&&document.getElementById('au').paused)location.reload()})}</script></body></html>"
+    x=head+page+tail
+    v=hashlib.md5(x.encode()+open('library.json','rb').read()+open('covers.json','rb').read()).hexdigest()[:8]
+    open('index.html','w').write(x.replace('</head>','<script>window.RV="recaps-'+v+'"</script></head>',1))
+    core=['./','index.html','library.json','covers.json','manifest.json','icon-180.png','icon-512.png']
+    open('sw.js','w').write(open(H+'/shell_sw.js').read()%(v,json.dumps(core)));print('built',v)
+def check(new,lib):
+    from covers import I,X
+    names=set(I['icons'])|set(I.get('aliases',{}))|set(X);have={b['id'] for b in lib};hn={norm(b['t']) for b in lib};E=[];used=set(json.load(open(H+'/icons_used.json')))
+    for b in new:
+        e=lambda m:E.append(b.get('title','?')+': '+m)
+        for k in('title','author','subject','icon','icon2','gist','points','do'):
+            if not b.get(k): e('missing '+k)
+        if E and any(x.startswith(b.get('title','?')) for x in E): continue
+        if slug(b['title']) in have or norm(b['title']) in hn: e('already on the shelf (or a near match)')
+        have.add(slug(b['title']))
+        if b['subject'] not in SUBJ: e('subject must be one of '+', '.join(SUBJ))
+        for k in('icon','icon2'):
+            if b[k] not in names: e(f'no icon named {b[k]}')
+        if b['icon'] in used: e(f"icon {b['icon']} is already another book's main picture")
+        used.add(b['icon'])
+        txt=' '.join([b['gist'],b['do']]+[p['t']+' '+p['x'] for p in b['points']])
+        if BAD.search(txt): e('uses a banned word: '+BAD.search(txt)[0])
+        if re.search(r'[*#_`]|https?://|—',txt): e('has markdown, a link or a long dash; this text is read aloud')
+        if not 3<=len(b['points'])<=6: e('needs 3 to 6 points')
+        w=sum(len(p['x'].split()) for p in b['points'])
+        if not 140<=w<=900: e(f'{w} words of points; aim for 200 to 350')
+    return E
+def record(b):
+    import numpy as np,soundfile as sf
+    from kokoro_onnx import Kokoro
+    m=os.environ.get('KOKORO_DIR',H+'/models')
+    global K
+    try: K
+    except NameError: K=Kokoro(m+'/kokoro-v1.0.onnx',m+'/voices-v1.0.bin')
+    fix=lambda t:t.replace('BRRRR','Burr').replace('IRS','I.R.S.').replace('’',"'")
+    r=b['r'];S=[f"{b.get('say') or b['t']}, by {b['a'].replace('&','and')}.\n\n{r['gist']}"]+[f"{p['t']}{'' if p['t'][-1] in '?!' else '.'}\n\n{p['x']}" for p in r['points']]+[f"Try this week.\n\n{r['do']}"]
+    P=[];off=[];n=0
+    for s in S:
+        off.append(round(n/24000,1))
+        for para in fix(s).split('\n\n'):
+            a,sr=K.create(para,voice='am_michael',speed=1.0,lang='en-us');z=np.zeros(int(sr*.4),a.dtype);P+=[a,z];n+=len(a)+len(z)
+        z=np.zeros(int(sr*.35),a.dtype);P.append(z);n+=len(z)
+    w=f'/tmp/{b["id"]}.wav';f=f'audio/{b["id"]}.mp3';sf.write(w,np.concatenate(P),24000)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',w,'-af','loudnorm=I=-17:TP=-1.5','-ar','24000','-ac','1','-b:a','32k',f],check=True);os.remove(w)
+    end=round(n/24000,1);got=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]))
+    assert abs(got-end)<1.5,(b['id'],got,end)
+    words=sum(len(s.split()) for s in S);assert 1.6<words/end<4.2,(b['id'],'odd speaking rate',words/end)
+    b['o']=off;b['d']=[round(y-x) for x,y in zip(off,off[1:]+[end])]
+def main():
+    a=sys.argv[1:]
+    if a==['--build']: return build()
+    new=load(a[-1]);lib=load('library.json');cov=load('covers.json');sys.path.insert(0,H)
+    if '--resume' in a: new=[x for x in new if slug(x['title']) not in {b['id'] for b in lib}]
+    E=check(new,lib)
+    if E: print('\n'.join(E));sys.exit(1)
+    print(len(new),'books pass the checks')
+    if '--check' in a: return
+    from covers import make
+    used=json.load(open(H+'/icons_used.json'))
+    for x in new:
+        b={'id':slug(x['title']),'t':x['title'],'a':x['author'],'c':x['subject'],'r':{'gist':x['gist'],'points':x['points'],'do':x['do']},'n':datetime.date.today().isoformat()}
+        if x.get('thin'): b['thin']=1
+        if x.get('say'): b['say']=x['say']
+        record(b);b.pop('say',None)
+        cov[b['id']]=make(len(cov),x['icon'],x['icon2'],len(b['t'])>34);used.append(x['icon']);lib.append(b)
+        open('library.json','w',encoding='utf-8').write('[\n'+',\n'.join(json.dumps(k,ensure_ascii=False) for k in lib)+'\n]\n')
+        json.dump(cov,open('covers.json','w'),separators=(',',':'));json.dump(used,open(H+'/icons_used.json','w'))
+        print('added',b['t'],sum(b['d']),'sec',flush=True)
+    build()
+if __name__=='__main__': main()

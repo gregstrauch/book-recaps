@@ -1,0 +1,36 @@
+# Adding books
+
+This folder is everything needed to add a recap to the app. The site is served from the repo root, so a push to `main` puts it live.
+
+1. `sh maker/setup.sh` installs the voice, icons and ffmpeg.
+2. Write `maker/new.json` (format below), then run `python3 maker/add_books.py --check maker/new.json`.
+3. `python3 maker/add_books.py maker/new.json` records and adds each book. It takes about two minutes per book, so run it in the background with a long time limit (at least 3 minutes per book). If it stops partway, run it again with `--resume`; finished books are kept.
+4. `python3 maker/test.py` must end with `ALL OK`. Look at `/tmp/new-covers.png`: each title must be readable and its picture should suit the book.
+5. Commit `library.json covers.json index.html sw.js audio maker` and push to `main`.
+
+To change the app itself, edit `maker/page.html` and run `python3 maker/add_books.py --build`. Never edit `index.html` by hand.
+
+`skipped.json` lists purchases that were deliberately left out, as `{"title","reason"}`. **This repo is public:** never commit email text, order numbers, addresses, prices or dates of purchase.
+
+## new.json
+
+```json
+[{"title":"","author":"A & B","subject":"Leadership","icon":"main-picture","icon2":"small-picture",
+  "gist":"two or three sentences","points":[{"t":"Short heading","x":"para one\n\npara two"}],"do":"one action for this week",
+  "say":"optional: how to say an odd title","thin":true}]
+```
+
+- `subject`: Business, Leadership, Sales & marketing, Money, Personal growth, Focus & habits, Relationships, Health, Thinking, Stories & world. Choose by what the book is about.
+- `icon`, `icon2`: names from https://game-icons.net (the set is in `node_modules/@iconify-json/game-icons/icons.json`). Pick a concrete object that belongs to this book. The main one must not be used by another book.
+- `thin`: set to true if no substantial account of the book's contents was found. The app then says so on the page.
+- `title`: the short title without the subtitle.
+
+## How recaps are written
+
+- For a business owner who has already heard the book and wants the useful parts back in two or three minutes.
+- Four points, 200 to 350 words in all, then one action small enough to do this week.
+- Plain spoken English. It is read aloud: no lists, markdown, links, abbreviations in brackets or long dashes.
+- Your own words. Never copy sentences from the book, a review or another summary.
+- Only ideas you can support from sources about this book. Never invent an example, number or quote. If you can't tell which book it is, or can't find what it says, don't add it: put it in `skipped.json`.
+- Say plainly where a health, money or political claim is disputed. For fiction, give the story's setup and its themes and don't spoil the ending.
+- Never use the words unlock, effortless or elevate, in any form.

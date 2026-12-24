@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Book recaps"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex">
-<style>:root{padding:env(safe-area-inset-top,0px) 0 0}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><script>window.RV="recaps-88ff7b58"</script></head><body>
+<style>:root{padding:env(safe-area-inset-top,0px) 0 0}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><script>window.RV="recaps-43a5d382"</script></head><body>
 <title>Book recaps</title>
-<meta name="claude:search" content="A personal audiobook recap app, like Deepstash for your own library. Browse 270 books by subject, pick an illustrated cover, listen to three to five key ideas per book in two to eight minutes, search inside the ideas, save books for later and check them off as read. Colorful illustrated covers, aubergine header, tab bar and player.">
+<meta name="claude:search" content="A personal audiobook recap app, like Deepstash for your own library. Browse a full audiobook library by subject, pick an illustrated cover, listen to three to five key ideas per book in two to eight minutes, search inside the ideas, get a short daily review of ideas from finished books, see how far through each one you are, save books for later and check them off as read. Colorful illustrated covers, aubergine header, tab bar and player.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
 <style>
@@ -39,6 +39,14 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .tile small.done{color:var(--hot);font-weight:600}.tile svg.i{width:16px;height:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
 .grid .tile{content-visibility:auto;contain-intrinsic-size:150px 205px}
+/* daily review */
+.day{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:14px;align-items:center;background:#f7c948;color:#2b1038;border-radius:18px;padding:18px 20px}.day h2{font-size:24px}.day p{margin-top:4px;font-size:15.500px;line-height:1.4}.day .b.go{background:#2b1038;color:#fff}.day .b.ln{border-color:#2b1038}.day .row{grid-column:1/-1;margin-top:0}.day.no{grid-template-columns:minmax(0,1fr);background:var(--card);color:var(--ink)}
+.rv{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:12px}.rv .cv{border-radius:7px;box-shadow:none}.rv .cv b{display:none}
+/* progress */
+.pg{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:9px}.pg>i{display:block;height:100%;border-radius:3px;background:var(--btn)}.pg+small{margin-top:5px!important}
+.tile small.go{color:var(--ink);font-weight:600}
+.big{max-width:420px;margin-top:14px}.big .pg{height:9px;border-radius:5px;margin:0;background:#ffffff33}.big .pg>i{border-radius:5px}.hero .big p,.big p{color:#fff;font-weight:600;margin-top:6px;font-size:15.500px}
+.idea .hd1{color:var(--hot);font-weight:600}
 /* shelves */
 section{padding-top:28px}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.hd h2{font-size:23px}
@@ -108,7 +116,7 @@ footer{padding-top:34px;color:var(--soft);font-size:14px}footer a{color:inherit}
 <nav id="nav" aria-label="Main"></nav>
 <div id="np" class="in" role="dialog" aria-modal="true" aria-label="Now playing" hidden><div class="x">
 <div style="display:flex;justify-content:space-between"><button class="back" id="nd" style="margin:0"></button><button class="back" id="nb2" style="margin:0;padding:0">Book page</button></div>
-<div id="nc"></div><div><h2 id="nt"></h2><p class="s" id="ns" aria-live="polite"></p></div>
+<div id="nc"></div><div><h2 id="nt"></h2><p class="s" id="ns" aria-live="polite"></p><p id="nh" style="font-weight:600;margin-top:4px"></p></div>
 <div class="sk" id="sk"><input id="rg" type="range" min="0" max="100" value="0" aria-label="Position"><div><span id="t0">0:00</span><span id="t1">0:00</span></div></div>
 <div class="ct"><button class="rb" id="pv" aria-label="Previous idea"></button><button class="rb" id="bk" aria-label="Back 15 seconds">−15</button><button class="rb p" id="pp" aria-label="Play"></button><button class="rb" id="fw" aria-label="Forward 30 seconds">+30</button><button class="rb" id="nx" aria-label="Next idea"></button></div>
 <div class="row" style="justify-content:center;margin:0"><button class="b ln" id="sp" aria-label="Playback speed"></button><button class="b ln" id="nr"></button></div>
@@ -121,7 +129,7 @@ const I={play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M5 5v14l1
 home:'M12 3 2.500 11H5v9h5.500v-6h3v6H19v-9h2.500z',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',find:'M10 3a7 7 0 1 0 4.200 12.600l5 5 1.800-1.800-5-5A7 7 0 0 0 10 3zm0 2.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9z',mark:'M6 3h12v18l-6-4.500L6 21z',line:'M6 3h12v18l-6-4.500L6 21zM8.200 5.200v11.400l3.800-2.800 3.800 2.800V5.200z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${I[n]}"/></svg>`;
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem('recaps.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('recaps.'+k,JSON.stringify(v))}catch{}}};
-let books=[],by={},CV={},done=ls.get('done',{}),saved=ls.get('saved',{}),pos=ls.get('pos',{}),pics={},rate=ls.get('rate',1);
+let books=[],by={},CV={},done=ls.get('done',{}),saved=ls.get('saved',{}),pos=ls.get('pos',{}),pics={},rate=ls.get('rate',1),heard=ls.get('heard',{}),seen=ls.get('seen',{}),day=ls.get('day',{});
 let db=null,uid=null,sample=null,assets=null,tts=null,busy={},errs={};
 const CATS=[['business','Business','Strategy, systems, and running a company'],['leadership','Leadership','Leading people and building teams'],['sales','Sales & marketing','Finding, winning and keeping customers'],['money','Money','Investing, real estate, tax and wealth'],['growth','Personal growth','Mindset, discipline, courage and character'],['focus','Focus & habits','Time, attention and getting things done'],['relationships','Relationships','Marriage, family, and talking with people'],['health','Health','Fitness, sleep, stress and energy'],['thinking','Thinking','Decisions, judgment and how we learn'],['stories','Stories & world','Memoir, fiction, history and current affairs'],['added','Added','Books you added yourself']];
 const catBooks=c=>books.filter(k=>k.c==c[1]);
@@ -137,17 +145,44 @@ function cover(k){const p=pics[k.id],n=k.t.length,c=CV[k.id];
 const parts=k=>k.r?[{t:'What this book is for',x:k.r.gist},...k.r.points,{t:'Try this week',x:k.r.do}]:[];
 const secs=(k,i)=>k.d?k.d[i]:Math.round(parts(k)[i].x.split(/\s+/).length/2.500);
 const total=k=>parts(k).reduce((n,_,i)=>n+secs(k,i),0),mins=s=>Math.max(1,Math.round(s/60))+' min',mm=s=>{s=Math.max(0,s|0);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
+/* progress: each recording is split into 100 slices, and a slice counts only once it has played */
+const Z='0'.repeat(100),bits=k=>heard[k.id]||Z,cnt=k=>bits(k).split('1').length-1;
+const pct=k=>done[k.id]?100:k.d?cnt(k):Math.round((pos[k.id]?.i||0)/Math.max(1,parts(k).length)*100);
+const left=k=>{const s=Math.max(5,Math.round(total(k)*(100-pct(k))/100/rate));return s<55?Math.ceil(s/5)*5+' sec left':mins(s)+' left'};
+const going=k=>!done[k.id]&&k.r&&(pos[k.id]||pct(k)>0),byPct=(a,b)=>pct(b)-pct(a);
+const bar=n=>`<span class="pg" role="progressbar" aria-label="Heard" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}"><i style="width:${n}%"></i></span>`;
+const big=k=>going(k)?`<div class="big">${bar(pct(k))}<p>${pct(k)}% done, ${left(k)}</p></div>`:'';
+const partDone=(k,i)=>{if(!k.o)return false;const T=total(k),a=Math.floor(k.o[i]/T*100),b=Math.min(100,Math.ceil((k.o[i]+k.d[i])/T*100)),x=bits(k).slice(a,b);return x.split('0').length-1<=(b-a>12?2:1)};
+function hear(k,a,b,T){const c=bits(k).split('');let n=0;for(let j=Math.max(0,Math.floor(a/T*100));j<=Math.min(99,Math.floor(b/T*100));j++)if(c[j]!='1'){c[j]='1';n=1}if(n){heard[k.id]=c.join('');ls.set('heard',heard)}return n}
+const gap=k=>{const j=bits(k).indexOf('0'),T=total(k),t=Math.max(0,j)/100*T;let i=0;while(i<k.o.length-1&&t+.5>=k.o[i+1])i++;return{i,t:Math.max(0,t-k.o[i])}};
+/* daily review: up to four ideas a day from finished books; each one returns after a longer gap */
+const dn=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function today(){const t=dn();let L=day.d==t?day.L.filter(x=>by[x.id]?.r?.points[x.i-1]):[];
+ if(L.length<4){const src=books.filter(k=>k.r&&(done[k.id]||going(k)&&k.o)),max=src.length<4?2:1,n={},pool=[];L.forEach(x=>n[x.id]=(n[x.id]||0)+1);
+  const h=x=>{let v=7;for(const c of t+x)v=Math.imul(v^c.charCodeAt(0),16777619)>>>0;v^=v>>>13;v=Math.imul(v,1540483477);return(v^v>>>15)>>>0};
+  for(const k of src)for(let i=1;i<=k.r.points.length;i++){const key=k.id+'~'+i,s=seen[key];if((done[k.id]||partDone(k,i))&&(!s||s.due<=t)&&!L.some(x=>x.id==k.id&&x.i==i))pool.push({id:k.id,i,w:s?0:1,o:s?.due||'',r:h(key)})}
+  pool.sort((a,b)=>a.w-b.w||(a.w?0:a.o.localeCompare(b.o))||a.r-b.r);
+  for(const x of pool){if(L.length>=4)break;if((n[x.id]||0)>=max)continue;n[x.id]=(n[x.id]||0)+1;L.push({id:x.id,i:x.i})}
+  day={d:t,L};ls.set('day',day)}
+ return L}
+function review(x,soon){const key=x.id+'~'+x.i,s=seen[key];if(!x.ok){const n=(s?.n||0)+1;x.was=s;seen[key]={n,due:dn([2,7,21,60,120][Math.min(n,5)-1])}}if(soon)seen[key]={n:0,due:dn(2)};x.ok=soon?2:1;ls.set('seen',seen);ls.set('day',day)}
+const qsec=L=>L.reduce((n,x)=>n+secs(by[x.id],x.i),0),nIdeas=n=>n+(n==1?' idea':' ideas');
+function dayCard(){const L=today(),z=L.filter(x=>!x.ok);
+ if(!L.length)return`<section class="in"><div class="w"><div class="day no"><div><h2>Daily review</h2><p>${books.some(k=>done[k.id])?'Nothing is due today. Ideas come back after a longer gap each time you hear them.':'Finish a recap and its ideas start coming back here, a few each day, so they stick.'}</p></div></div></div></section>`;
+ return`<section class="in"><div class="w"><div class="day"><div><h2>${z.length?'Today’s review':'Review done'}</h2><p>${z.length?`${nIdeas(z.length)} from ${L.every(x=>done[x.id])?'books you’ve finished':'your books'}, ${mins(qsec(z)/rate)}`:'Different ideas tomorrow.'}</p></div><span class="fan">${L.slice(0,3).map(x=>cover(by[x.id])).join('')}</span><div class="row">${z.length?`<button class="b go" data-q0="1">${ic('play')}Play</button>`:''}<button class="b ln" data-go="today">${z.length?'Read them':'See them again'}</button></div></div></div></section>`}
+function todayPage(){const L=today(),z=L.filter(x=>!x.ok);
+ return head('Today’s review',`<p>${L.length?(z.length?nIdeas(z.length)+' left today':'Done for today. Different ideas tomorrow.'):'Nothing due today.'}</p>${L.length?`<div class="row"><button class="b go" data-q0="1">${ic('play')}${z.length?'Play, '+mins(qsec(z)/rate):'Play again'}</button></div>`:''}`,`<button class="back" data-back="">${ic('back')}Home</button>`)+`<div class="in"><div class="ideas">${L.map((x,n)=>{const k=by[x.id];return`<article class="idea" data-q="${n}"><div class="rv">${cover(k)}<div><h3>${esc(parts(k)[x.i].t)}</h3><small>${esc(k.t)}</small></div><button class="pl" data-qi="${n}" aria-label="Play ${esc(parts(k)[x.i].t)}">${ic('play')}</button></div>${paras(parts(k)[x.i].x)}<div class="row">${x.ok?`<span class="note">${x.ok==2?'You’ll see this again in 2 days.':'Reviewed.'}</span>`:`<button class="b on" data-ok="${n}">${ic('ok')}Got it</button>`}${x.ok==2?'':`<button class="b ln" data-soon="${n}">Show again soon</button>`}<button class="b ln" data-b="${esc(k.id)}" data-i="${x.i}">Open book</button></div></article>`}).join('')||'<p class="note">Finish a recap and its ideas start coming back here, a few each day.</p>'}<p class="note">Each idea returns after 2 days, then 7, 21, 60 and 120. Tap Show again soon to restart that.</p></div></div>`}
 const paras=x=>String(x).split(/\n\s*\n/).map(p=>`<p>${esc(p)}</p>`).join('');
-const tile=k=>`<button class="tile" data-b="${esc(k.id)}">${cover(k)}<small class="${done[k.id]?'done':''}">${done[k.id]?ic('ok')+'Read':(saved[k.id]?ic('mark'):'')+(k.r?(pos[k.id]?.i?'Part '+(pos[k.id].i+1)+' of '+parts(k).length:mins(total(k))):'No recap yet')}</small></button>`;
+const tile=k=>`<button class="tile" data-b="${esc(k.id)}">${cover(k)}${going(k)?bar(pct(k)):''}<small class="${done[k.id]?'done':going(k)?'go':''}">${done[k.id]?ic('ok')+'Read':(saved[k.id]?ic('mark'):'')+(k.r?(going(k)?pct(k)+'%, '+left(k):mins(total(k))):'No recap yet')}</small></button>`;
 const head=(t,p='',x='')=>`<div class="top in"><div class="w">${x}<h1>${t}</h1>${p}</div></div>`;
 const shelf=(t,list,go,n)=>list.length?`<section class="shelf"><div class="in"><div class="w hd"><h2>${esc(t)}</h2><div style="display:flex;align-items:center;gap:12px">${go?`<button class="all" data-go="${go}">See all ${n}</button>`:''}<span class="ar"><button data-sc="-1" aria-label="Scroll left">${ic('back')}</button><button data-sc="1" aria-label="Scroll right">${ic('fwd')}</button></span></div></div></div><div class="sh cap" tabindex="0" aria-label="${esc(t)}">${list.map(tile).join('')}</div></section>`:'';
 
 /* pages */
-function home(){const T=books.filter(k=>k.top),going=books.filter(k=>pos[k.id]&&!done[k.id]).sort((a,b)=>(pos[b.id].at||0)-(pos[a.id].at||0)),h=going[0]||T.find(k=>!done[k.id])||books.find(k=>k.r&&!done[k.id])||T[0],n=books.filter(k=>done[k.id]).length,p=pos[h.id];
+function home(){const T=books.filter(k=>k.top),act=books.filter(going).sort((a,b)=>(pos[b.id]?.at||0)-(pos[a.id]?.at||0)),h=act[0]||T.find(k=>!done[k.id])||books.find(k=>k.r&&!done[k.id])||T[0],n=books.filter(k=>done[k.id]).length,p=going(h),rest=act.filter(k=>k!=h),near=rest.filter(k=>pct(k)>=60).sort(byPct);
  const pick=c=>{const L=catBooks(c).filter(k=>!k.top);return[...L.filter(k=>!done[k.id]),...L.filter(k=>done[k.id])].slice(0,14)};
  return`<div class="top in"><div class="w"><div class="bar"><h1>Book recaps</h1><p>${n} of ${books.length} read</p></div>
- <div class="hero">${cover(h)}<div class="t"><div><p class="k">${p?'Pick up where you left off':'Start here'}</p><h2>${esc(h.t)}</h2><p class="g">${esc(h.r.gist)}</p></div><div class="row"><button class="b go" data-play="${esc(h.id)}">${ic('play')}${p?.i?'Continue':'Listen'}, ${mins(total(h))}</button><button class="b ln" data-b="${esc(h.id)}">See the ideas</button><button class="b ln" id="sur">Surprise me</button></div></div></div></div></div>
- ${shelf('Keep listening',going.slice(1,12))}${shelf('Your top ten',T)}${shelf('Saved for later',books.filter(k=>saved[k.id]&&!done[k.id]).slice(0,14),'mine','saved')}
+ <div class="hero">${cover(h)}<div class="t"><div><p class="k">${p?(pct(h)>=60?'Almost done. Finish this one':'Pick up where you left off'):'Start here'}</p><h2>${esc(h.t)}</h2><p class="g">${esc(h.r.gist)}</p>${big(h)}</div><div class="row"><button class="b go" data-play="${esc(h.id)}">${ic('play')}${p?'Continue, '+left(h):'Listen, '+mins(total(h))}</button><button class="b ln" data-b="${esc(h.id)}">See the ideas</button><button class="b ln" id="sur">Surprise me</button></div></div></div></div></div>
+ ${dayCard()}${shelf('Almost done',near)}${shelf('Keep listening',rest.filter(k=>pct(k)<60).slice(0,12))}${shelf('Just added',books.filter(k=>k.n&&!done[k.id]&&!going(k)&&Date.now()-Date.parse(k.n)<45*864e5).sort((a,b)=>b.n.localeCompare(a.n)))}${shelf('Your top ten',T)}${shelf('Saved for later',books.filter(k=>saved[k.id]&&!done[k.id]).slice(0,14),'mine','saved')}
  ${CATS.map(c=>shelf(c[1],pick(c),'subject-'+c[0],catBooks(c).length)).join('')}${foot()}`}
 const foot=()=>`<footer class="in"><div class="w">Recaps are in Claude’s own words from general knowledge of each book, not from your audio files. Covers are original compositions, not the publishers’ covers. Icons by the <a href="https://game-icons.net">game-icons.net</a> artists, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, recolored.</div></footer>`;
 function browse(){return head('Subjects','<p>Every book, sorted by what it’s about</p>')+`<section class="in"><div class="w cats">${CATS.map(c=>{const L=catBooks(c),r=L.filter(k=>done[k.id]).length;return L.length?`<button class="cat" data-go="subject-${c[0]}"><span><h3>${esc(c[1])}</h3><p>${c[2]}</p><p>${L.length} ${L.length==1?'book':'books'}${r?`, ${r} read`:''}</p></span><span class="fan">${L.slice(0,3).map(cover).join('')}</span></button>`:''}).join('')}</div></section>`}
@@ -167,17 +202,17 @@ function results(){const s=q.trim().toLowerCase(),R=$('#qr');if(!R)return;
  const snip=h=>{const x=parts(h.k)[h.i].x.replace(/\s+/g,' '),a=Math.max(0,h.j-50);return(a?'…':'')+x.slice(a,a+130)+'…'};
  R.innerHTML=(B.length?`<div class="hd"><h2>${B.length} ${B.length==1?'book':'books'}</h2></div><div class="grid" style="margin-bottom:30px">${B.slice(0,30).map(tile).join('')}</div>`:'')+(H.length?`<div class="hd"><h2>${H.length} ${H.length==1?'idea':'ideas'}</h2></div><div class="hits">${H.slice(0,40).map(h=>`<button class="hit" data-b="${esc(h.k.id)}" data-i="${h.i}">${cover(h.k)}<span><strong>${esc(parts(h.k)[h.i].t)}</strong><small>${esc(h.k.t)}</small><small>${esc(snip(h))}</small></span></button>`).join('')}</div>${H.length>40?'<p class="note" style="margin-top:12px">Showing the first 40. Add a word to narrow it.</p>':''}`:'')||'<p class="note">No matches. Check the spelling or try a shorter word.</p>'}
 let tab='';
-function mine(){const S={going:['In progress',books.filter(k=>pos[k.id]&&!done[k.id]),'Books you’ve started show up here.'],saved:['Saved',books.filter(k=>saved[k.id]),'Tap Save on any book to keep it here.'],done:['Read',books.filter(k=>done[k.id]),'Tap Mark as read on a book and it moves here.'],todo:['Not read',books.filter(k=>!done[k.id]),'You’ve read them all.']};tab=tab||(S.going[1].length?'going':S.saved[1].length?'saved':'todo');const L=S[tab];
- return head('My books',`<p>${S.done[1].length} of ${books.length} read</p>`)+`<section class="in"><div class="w"><p class="note" id="off" style="margin-bottom:12px" hidden></p><div class="chips" style="margin-bottom:18px">${Object.entries(S).map(([a,b])=>`<button class="chip" data-tab="${a}" aria-pressed="${a==tab}">${b[0]} ${b[1].length}</button>`).join('')}</div>${L[1].length?`<div class="grid">${L[1].map(tile).join('')}</div>`:`<p class="note">${L[2]}</p>`}
+function mine(){const S={going:['In progress',books.filter(going).sort(byPct),'Books you’ve started show up here.'],saved:['Saved',books.filter(k=>saved[k.id]),'Tap Save on any book to keep it here.'],done:['Read',books.filter(k=>done[k.id]),'Tap Mark as read on a book and it moves here.'],todo:['Not read',books.filter(k=>!done[k.id]),'You’ve read them all.']};tab=tab||(S.going[1].length?'going':S.saved[1].length?'saved':'todo');const L=S[tab];
+ return head('My books',`<div class="big" style="margin-top:10px">${bar(Math.round(S.done[1].length/books.length*100))}<p>${S.done[1].length} of ${books.length} books read, ${Math.round(S.done[1].length/books.length*100)}%</p></div>`)+`<section class="in"><div class="w"><p class="note" id="off" style="margin-bottom:12px" hidden></p><div class="chips" style="margin-bottom:18px">${Object.entries(S).map(([a,b])=>`<button class="chip" data-tab="${a}" aria-pressed="${a==tab}">${b[0]} ${b[1].length}</button>`).join('')}</div>${L[1].length?`<div class="grid">${L[1].map(tile).join('')}</div>`:`<p class="note">${L[2]}</p>`}
  ${db?`<details><summary>Add a book</summary><form id="add"><input id="bt" required maxlength="120" placeholder="Title" aria-label="Title"><input id="ba" maxlength="100" placeholder="Author" aria-label="Author"><button class="b go">Add to shelf</button></form><p class="err" id="ae"></p></details>`:''}</div></section>`}
 function book(k){const P=parts(k),d=done[k.id],p=pos[k.id],c=CATS.find(c=>c[1]==k.c),L=catBooks(c),n=L.indexOf(k),like=[...L.slice(n+1),...L.slice(0,n)].slice(0,12);
  let body;
- if(k.r)body=P.map((x,i)=>`<article class="idea ${i==P.length-1?'act':''}" data-i="${i}" id="part-${i}"><header><div><h3>${esc(x.t)}</h3><small>${mm(secs(k,i))}</small></div><button class="pl" data-at="${i}" aria-label="Play ${esc(x.t)}">${ic('play')}</button></header>${paras(x.x)}</article>`).join('')+`<div class="fin"><button class="b ${d?'on':'go'}" data-done="${esc(k.id)}">${ic('ok')}${d?'Read. Tap to undo':'Mark as read'}</button></div>`;
+ if(k.r)body=P.map((x,i)=>`<article class="idea ${i==P.length-1?'act':''}" data-i="${i}" id="part-${i}"><header><div><h3>${esc(x.t)}</h3><small class="${partDone(k,i)?'hd1':''}">${mm(secs(k,i))}${partDone(k,i)?', heard':''}</small></div><button class="pl" data-at="${i}" aria-label="Play ${esc(x.t)}">${ic('play')}</button></header>${paras(x.x)}</article>`).join('')+`<div class="fin"><button class="b ${d?'on':'go'}" data-done="${esc(k.id)}">${ic('ok')}${d?'Read. Tap to undo':'Mark as read'}</button></div>`;
  else if(busy[k.id])body='<p role="status">Writing this recap. It usually takes a minute or two, and you can leave this page open.</p>';
  else body=`<h2>No recap for this one yet</h2><p class="note">${sample?'Claude can write the recap here. It uses your Claude plan and stays on your shelf afterward.':'Recaps are written in the version of this app inside Claude. Ask Claude there to add this book.'}</p>${sample?`<form id="rw"><input id="ra" value="${esc(k.a)}" maxlength="100" placeholder="Author" aria-label="Author"><button class="b go">Write this recap</button></form>`:''}`;
- return`<div class="top in"><div class="w"><button class="back" data-back="subject-${c[0]}">${ic('back')}Back</button><div class="hero">${cover(k)}<div class="t"><div><button class="chip" data-go="subject-${c[0]}" style="margin-bottom:10px">${esc(k.c)}</button><h2>${esc(k.t)}</h2><p>${esc(k.a||'Author not listed')}</p></div><div class="row">${k.r?`<button class="b go" data-play="${esc(k.id)}">${ic('play')}${p?.i?'Continue from part '+(p.i+1):'Listen, '+mins(total(k))}</button>`:''}<button class="b ln" data-save="${esc(k.id)}" aria-pressed="${!!saved[k.id]}">${ic(saved[k.id]?'mark':'line')}${saved[k.id]?'Saved':'Save'}</button><button class="b ${d?'on':'ln'}" data-done="${esc(k.id)}">${ic('ok')}${d?'Read':'Mark as read'}</button>${p?.i?'<button class="b ln" data-at="0">Start over</button>':''}</div></div></div></div></div>
+ return`<div class="top in"><div class="w"><button class="back" data-back="subject-${c[0]}">${ic('back')}Back</button><div class="hero">${cover(k)}<div class="t"><div><button class="chip" data-go="subject-${c[0]}" style="margin-bottom:10px">${esc(k.c)}</button><h2>${esc(k.t)}</h2><p>${esc(k.a||'Author not listed')}</p>${big(k)}</div><div class="row">${k.r?`<button class="b go" data-play="${esc(k.id)}">${ic('play')}${going(k)?'Continue, '+left(k):'Listen, '+mins(total(k))}</button>`:''}<button class="b ln" data-save="${esc(k.id)}" aria-pressed="${!!saved[k.id]}">${ic(saved[k.id]?'mark':'line')}${saved[k.id]?'Saved':'Save'}</button><button class="b ${d?'on':'ln'}" data-done="${esc(k.id)}">${ic('ok')}${d?'Read':'Mark as read'}</button>${going(k)&&pct(k)?'<button class="b ln" id="so2">Start over</button>':''}</div></div></div></div></div>
  ${k.r?`<div class="toc in"><div class="w chips" aria-label="Jump to an idea">${P.map((x,i)=>`<button class="chip" data-j="${i}">${esc(i==0?'Overview':x.t)}</button>`).join('')}</div></div>`:''}
- <div class="in"><div class="ideas">${errs[k.id]?`<p class="err" role="alert">${esc(errs[k.id])}</p>`:''}${body}
+ <div class="in"><div class="ideas">${k.thin?'<p class="note">This one is based on the publisher’s description, interviews and articles about the book, so expect less depth.</p>':''}${errs[k.id]?`<p class="err" role="alert">${esc(errs[k.id])}</p>`:''}${body}
  ${k.src?.length?`<details><summary>Sources Claude checked</summary>${k.src.filter(s=>/^https:\/\//.test(s.url)).map(s=>`<p><a style="color:var(--hot)" href="${esc(s.url)}">${esc(s.title||s.url)}</a></p>`).join('')}</details>`:''}
  ${assets&&db||k.r&&!k.top&&sample?`<details><summary>Change the cover or recap</summary>${assets&&db?`<p class="note">Use your own picture, such as a screenshot of the cover from Audible.</p><form><input type="file" id="cf" accept="image/*" aria-label="Cover picture">${pics[k.id]?'<button type="button" class="b ln" id="cr">Use the drawn cover</button>':''}</form>`:''}${k.r&&!k.top&&sample?`<p class="note">Wrong book, or want more depth? Name the author and have it written again.</p><form id="rw"><input id="ra" value="${esc(k.a)}" maxlength="100" placeholder="Author" aria-label="Author"><button class="b ln">Write it again</button></form>`:''}</details>`:''}</div></div>
  ${shelf('More in '+k.c,like,'subject-'+c[0],L.length)}`}
@@ -188,7 +223,7 @@ let at=null,Y={},jump=null,trail=[];
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const go=h=>{if(location.hash.slice(1)!=h)location.hash=h};
 function draw(){const h=location.hash.slice(1),k=cur(),c=CATS.find(c=>'subject-'+c[0]==h);
- $('#app').innerHTML=k?book(k):c?subject(c):h=='browse'?browse():h=='search'?search():h=='mine'?mine():home();
+ $('#app').innerHTML=k?book(k):c?subject(c):h=='browse'?browse():h=='search'?search():h=='mine'?mine():h=='today'?todayPage():home();
  if(h=='search'){$('#q').value=q;results()}if(c)$('#so').value=sort;
  const on=k?(trail.findLast?.(x=>!x.startsWith('b-'))??''):h,t=on.startsWith('subject-')||on=='browse'?'browse':on=='search'||on=='mine'?on:'';
  $('#nav').innerHTML=[['','home','Home'],['browse','grid','Subjects'],['search','find','Search'],['mine','mark','My books']].map(x=>`<button data-tabgo="${x[0]}" ${x[0]==t?'aria-current="page"':''}>${ic(x[1])}${x[2]}</button>`).join('');
@@ -204,13 +239,18 @@ function refresh(){const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.ta
 const au=$('#au');let P=null,voiceOn=false,run=0,seeking=false;
 const playing=()=>P&&(P.v?voiceOn:!au.paused),base=()=>P?.k.o?P.k.o[P.i]:0;
 function mark(){const on=playing();for(const id of['#pp','#mp']){$(id).innerHTML=ic(on?'pause':'play');$(id).ariaLabel=on?'Pause':'Play'}
- const k=cur();document.querySelectorAll('.idea').forEach(e=>{const n=P&&!P.end&&k?.id==P.k.id&&+e.dataset.i==P.i;e.classList.toggle('now',!!n);const b=e.querySelector('.pl');b.innerHTML=ic(n&&on?'pause':'play')});
- if(!P)return;const X=parts(P.k),t=P.end?'Finished':X[P.i].t;$('#mt').textContent=t;$('#nt').textContent=t;if(!P.msg){$('#ms').textContent=$('#ns').textContent=P.k.t}
- $('#nl').innerHTML=X.map((x,i)=>`<button data-np="${i}" ${i==P.i&&!P.end?'aria-current="true"':''}><span>${esc(x.t)}</span><small>${mm(secs(P.k,i))}</small></button>`).join('');
+ const k=cur();document.querySelectorAll('.idea').forEach(e=>{const n=P&&!P.end&&(e.dataset.q!=null?P.q&&P.q.n==+e.dataset.q:!P.q&&k?.id==P.k.id&&+e.dataset.i==P.i);e.classList.toggle('now',!!n);const b=e.querySelector('.pl');b.innerHTML=ic(n&&on?'pause':'play')});
+ if(!P)return;const X=parts(P.k),t=P.end?(P.q?'Review done':'Finished'):X[P.i].t;$('#mt').textContent=t;$('#nt').textContent=t;if(!P.msg){$('#ns').textContent=P.k.t;$('#ms').textContent=sub()}
+ $('#nh').textContent=done[P.k.id]&&!P.q?'':sub();
+ $('#nr').hidden=!!P.q;
+ $('#nl').innerHTML=P.q?day.L.map((x,i)=>`<button data-qi="${i}" ${i==P.q.n&&!P.end?'aria-current="true"':''}><span>${esc(parts(by[x.id])[x.i].t)}</span><small>${mm(secs(by[x.id],x.i))}</small></button>`).join(''):X.map((x,i)=>`<button data-np="${i}" ${i==P.i&&!P.end?'aria-current="true"':''}><span>${esc(x.t)}</span><small>${partDone(P.k,i)?'Heard, ':''}${mm(secs(P.k,i))}</small></button>`).join('');
  $('#nr').innerHTML=ic('ok')+(done[P.k.id]?'Read':'Mark as read');$('#nr').className='b '+(done[P.k.id]?'go':'ln')}
+const sub=()=>!P?'':P.q?`Today’s review, ${P.q.n+1} of ${day.L.length}`:done[P.k.id]?P.k.t:`${pct(P.k)}% done, ${left(P.k)}`;
 function say(m){if(P)P.msg=m;$('#ms').textContent=$('#ns').textContent=m}
-function save(i,t){if(!P)return;pos[P.k.id]={i,t:t||0,at:Date.now()};ls.set('pos',pos)}
-function start(k,i,t=0){const x=parts(k);if(!x[i])return;const nw=P?.k!=k;stopVoice();P={k,i,v:!k.d};$('#mini').hidden=false;document.body.classList.add('playing');
+function save(i,t){if(!P||P.q)return;pos[P.k.id]={i,t:t||0,at:Date.now()};ls.set('pos',pos)}
+function playQ(n){const L=day.L,x=L[n];if(x)start(by[x.id],x.i,0,{n});else{au.pause();stopVoice();P.end=1;say('Different ideas tomorrow.');refresh();mark()}}
+function nextQ(){review(day.L[P.q.n]);playQ(P.q.n+1)}
+function start(k,i,t=0,q=null){const x=parts(k);if(!x[i])return;lt=null;const nw=P?.k!=k;stopVoice();P={k,i,v:!k.d,q};$('#mini').hidden=false;document.body.classList.add('playing');
  if(nw||!$('#nc').innerHTML){$('#mc').innerHTML=$('#nc').innerHTML=cover(k)}
  $('#sk').hidden=$('#bk').hidden=$('#fw').hidden=P.v;save(i,t);
  if(P.v){au.pause();speak()}else{const to=k.o[i]+t;if(ld?.id==k.id&&au.readyState>0&&!au.error){seek(to);if(ld.live)playIt()}else load(k,to)}
@@ -232,21 +272,28 @@ async function attempt(L,tap){if(L!=ld)return;if(L.w>=WAY.length){say(`The audio
  catch{if(L==ld&&L.w==w){L.e+=' net'+w;L.w++;attempt(L)}}}
 au.onloadedmetadata=()=>{if(!ld?.live)return;clearTimeout(ld.t);if(P&&!P.end&&!P.v&&ld.to){const t=ld.to;ld.to=0;seek(t)}};
 au.onplaying=()=>{if(P?.msg&&!P.end){P.msg='';mark()}};
-function step(d){if(!P)return;const n=P.i+d;if(n>=0&&n<parts(P.k).length)start(P.k,n);else if(d>0)finish()}
-function finish(){const k=P.k;au.pause();stopVoice();delete pos[k.id];ls.set('pos',pos);P={k,i:0,v:P.v,end:1};say(done[k.id]?k.t:k.t+'. Mark it as read?');mark()}
-function toggle(){if(!P)return;if(P.end)return start(P.k,0);if(P.v){if(voiceOn){stopVoice();mark()}else speak()}else if(!ld||ld.id!=P.k.id||au.error)start(P.k,P.i,pos[P.k.id]?.t||0);else au.paused?playIt():au.pause()}
+function step(d){if(!P)return;if(P.q){if(P.q.n+d>=0)playQ(P.q.n+d);return}const n=P.i+d;if(n>=0&&n<parts(P.k).length)start(P.k,n);else if(d>0)finish()}
+function finish(){if(P.q)return nextQ();const k=P.k,v=P.v;au.pause();stopVoice();if(!v&&cnt(k)>=95)heard[k.id]='1'.repeat(100);
+ const all=v||done[k.id]||cnt(k)==100;P={k,i:0,v,end:1};
+ if(all){delete pos[k.id];if(!done[k.id])setDone(k.id);say('Finished and checked off')}else{pos[k.id]={...gap(k),at:Date.now()};say(`You skipped some. ${pct(k)}% done, ${left(k)}`)}
+ ls.set('heard',heard);ls.set('pos',pos);refresh();mark()}
+function toggle(){if(!P)return;if(P.end&&P.q)return playQ(0);if(P.end){const p=pos[P.k.id];return p?start(P.k,p.i,p.t):start(P.k,0)}if(P.v){if(voiceOn){stopVoice();mark()}else speak()}else if(!ld||ld.id!=P.k.id||au.error)start(P.k,P.i,P.q?0:pos[P.k.id]?.t||0,P.q);else au.paused?playIt():au.pause()}
 function stopVoice(){run++;voiceOn=false;tts?.stop().catch(()=>{});try{speechSynthesis.cancel()}catch{}}
 async function speak(){const me=++run,x=parts(P.k)[P.i],line=x.t+'. '+x.x;voiceOn=true;mark();
  try{if(tts)await tts.speak(line.match(/[\s\S]{1,1800}(?:\s|$)/g).map(text=>({text})),{rate:Math.min(1.500,rate),language:'en'});
   else if('speechSynthesis' in window)for(const s of line.match(/[^.!?]+[.!?]*["”]?\s*/g)){if(me!=run)return;await new Promise((ok,no)=>{const u=new SpeechSynthesisUtterance(s);u.lang='en-US';u.rate=rate;u.onend=ok;u.onerror=no;speechSynthesis.speak(u)})}
   else throw{code:'unavailable'};
-  if(me==run)step(1)}catch(e){if(me!=run)return;voiceOn=false;if(e?.code!='stopped')say(e?.code=='rate_limited'?'Reading aloud hit its limit. Try again later.':'Reading aloud isn’t available here. The text is on the page.');mark()}}
+  if(me==run)P.q?nextQ():step(1)}catch(e){if(me!=run)return;voiceOn=false;if(e?.code!='stopped')say(e?.code=='rate_limited'?'Reading aloud hit its limit. Try again later.':'Reading aloud isn’t available here. The text is on the page.');mark()}}
 function media(){if(!('mediaSession' in navigator)||P.v)return;try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:parts(P.k)[P.i].t,artist:P.k.t,album:'Book recaps',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
  const H={play:()=>au.play(),pause:()=>au.pause(),previoustrack:()=>step(-1),nexttrack:()=>step(1),seekbackward:()=>seek(au.currentTime-15),seekforward:()=>seek(au.currentTime+30)};for(const a in H)try{m.setActionHandler(a,H[a])}catch{}}catch{}}
 au.onplay=au.onpause=()=>{mark();if(P&&!P.end&&au.paused&&!au.ended&&au.readyState>1&&ld?.live&&!ld.to)save(P.i,Math.max(0,au.currentTime-base()))};
 au.onended=()=>P&&!P.end&&!P.v&&ld?.live&&!au.currentSrc.startsWith('data:audio/wav')&&finish();
 au.onerror=()=>{const L=ld;if(!P||P.v||!L?.live)return;L.live=false;L.e+=' '+L.w+(au.error?.code||'');L.w++;attempt(L)};
-au.ontimeupdate=()=>{if(!P||P.end||P.v||!ld?.live||ld.to)return;const o=P.k.o;if(!au.seeking&&au.readyState>1){let n=0;while(n<o.length-1&&au.currentTime+.050>=o[n+1])n++;if(n!=P.i){P.i=n;media();mark()}}
+let lt=null,lw=0;au.onseeking=()=>{lt=null};
+au.ontimeupdate=()=>{if(!P||P.end||P.v||!ld?.live||ld.to)return;const o=P.k.o;
+ /* count what played since the last tick, even if the phone was locked and ticks were far apart */
+ {const c=au.currentTime,w=Date.now();if(!au.seeking&&lt!=null&&c>lt&&c-lt<=(w-lw)/1000*rate*1.100+1.500&&hear(P.k,lt,c,au.duration||total(P.k))&&!P.msg){$('#nh').textContent=done[P.k.id]&&!P.q?'':sub();$('#ms').textContent=sub()}if(!au.seeking){lt=c;lw=w}}if(P.q&&!au.seeking&&au.readyState>1&&o[P.i+1]&&au.currentTime>=o[P.i+1]-.12)return nextQ();
+ if(!P.q&&!au.seeking&&au.readyState>1){let n=0;while(n<o.length-1&&au.currentTime+.050>=o[n+1])n++;if(n!=P.i){P.i=n;media();mark()}}
  const d=au.duration||total(P.k);if(!seeking){$('#rg').max=d;$('#rg').value=au.currentTime;$('#t0').textContent=mm(au.currentTime)}$('#t1').textContent=mm(d);$('#mb').style.width=au.currentTime/d*100+'%';if((au.currentTime|0)%10==5)save(P.i,Math.max(0,au.currentTime-base()))};
 $('#rg').oninput=e=>{seeking=true;$('#t0').textContent=mm(e.target.value)};$('#rg').onchange=e=>{seek(+e.target.value);seeking=false};
 $('#pv').innerHTML=ic('prev');$('#nx').innerHTML=ic('next');$('#mx').innerHTML=ic('x');$('#nd').innerHTML=ic('down')+'Close';$('#sp').textContent='Speed '+rate+'×';
@@ -259,7 +306,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#np').hidden)sheet(false)
 
 /* saving */
 async function keep(id){if(uid)try{await db.doc(`data/users/${uid}/${id}`).set({done:!!done[id],saved:!!saved[id],at:Date.now()})}catch{errs[id]='That change is saved on this device only. Claude storage refused it.'}}
-function setDone(id){done[id]?delete done[id]:done[id]=1;ls.set('done',done);if(P?.end&&P.k.id==id)P.msg='';refresh();mark();keep(id)}
+function setDone(id){if(done[id]){delete done[id];if(cnt(by[id])==100){delete heard[id];ls.set('heard',heard)}}else done[id]=1;ls.set('done',done);if(P?.end&&P.k.id==id)P.msg='';refresh();mark();keep(id)}
 function setSave(id){saved[id]?delete saved[id]:saved[id]=1;ls.set('saved',saved);refresh();keep(id)}
 async function write(id,author){const k=by[id];if(!sample||busy[id])return;busy[id]=1;delete errs[id];if(author!=null)k.a=author;const had=k.r;k.r=null;draw();
  try{const web=(await sample.limits().catch(()=>({}))).webSearch;
@@ -271,7 +318,7 @@ Reply with only JSON: {"author":"...","gist":"2 sentences on what the book is me
  const j=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
  if(j.unknown)throw{code:'unknown'};if(!j.gist||!Array.isArray(j.points)||j.points.length<2)throw{code:'invalid_json'};
  const r={gist:String(j.gist),points:j.points.slice(0,6).map(p=>({t:String(p.t),x:String(p.x)})),do:String(j.do||'')},src=(sources||[]).slice(0,6).map(s=>({url:String(s.url),title:String(s.title||'')}));
- Object.assign(k,{r,src,a:k.a||String(j.author||'')});delete k.d;delete k.o;delete pos[id];
+ Object.assign(k,{r,src,a:k.a||String(j.author||'')});delete k.d;delete k.o;delete pos[id];delete heard[id];ls.set('heard',heard);
  if(db)await db.doc('recaps/'+id).set({r,src,a:k.a,at:Date.now()}).catch(()=>{errs[id]='The recap is here now but could not be saved. Copy anything you need before you close this.'})
  }catch(e){k.r=had;errs[id]={unknown:'Claude couldn’t tell which book this is. Add the author’s name and try again.',not_granted:'You’d need to allow this app to use Claude. Reload the page to be asked again.',rate_limited:'Your Claude limit is reached for now. Try again later.'}[e?.code]||'That recap didn’t come through. Try again.'}
  delete busy[id];if(cur()?.id==id)draw()}
@@ -279,7 +326,10 @@ async function setCover(id,file){const im=await createImageBitmap(file),s=Math.m
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.860)),u=await assets.upload(blob);await db.doc('covers/'+id).set({asset:u.id});pics[id]=u.id;draw()}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
- if(d.b){if(d.i)jump=+d.i;go('b-'+d.b)}
+ if(d.q0){const L=today(),n=L.findIndex(x=>!x.ok);playQ(Math.max(0,n));refresh()}
+ else if(d.qi){const n=+d.qi;P?.q?.n==n&&!P.end?toggle():playQ(n)}
+ else if(d.ok){review(day.L[+d.ok]);draw()}else if(d.soon){review(day.L[+d.soon],1);draw()}
+ else if(d.b){if(d.i)jump=+d.i;go('b-'+d.b)}
  else if('tabgo' in d){const h=d.tabgo;if(location.hash.slice(1)==h)scrollTo({top:0,behavior:'smooth'});else{trail=[];go(h)}}
  else if(d.go)go(d.go);
  else if(d.back){if(trail.length){back=true;history.back()}else go(d.back)}
@@ -288,10 +338,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(d.show){show=d.show;draw()}else if(d.tab){tab=d.tab;draw()}
  else if(d.q){q=d.q;$('#q').value=q;results()}
  else if(d.np)start(P.k,+d.np);
- else if(d.play){const p=pos[d.play],k=by[d.play];P&&P.k==k&&!P.end?toggle():start(k,p?.i||0,p?.t||0)}
- else if(d.at){const k=cur(),i=+d.at;P&&!P.end&&P.k==k&&P.i==i&&t.classList.contains('pl')?toggle():start(k,i)}
+ else if(d.play){const p=pos[d.play],k=by[d.play];P&&P.k==k&&!P.end&&!P.q?toggle():start(k,p?.i||0,p?.t||0)}
+ else if(d.at){const k=cur(),i=+d.at;P&&!P.end&&!P.q&&P.k==k&&P.i==i&&t.classList.contains('pl')?toggle():start(k,i)}
  else if(d.done)setDone(d.done);else if(d.save)setSave(d.save);
  else if(t.id=='sur'){const L=books.filter(k=>k.r&&!done[k.id]);if(L.length)go('b-'+L[Math.random()*L.length|0].id)}
+ else if(t.id=='so2'){const k=cur();delete heard[k.id];ls.set('heard',heard);start(k,0);refresh()}
  else if(t.id=='cr'){const id=cur().id;db.doc('covers/'+id).delete().then(()=>{delete pics[id];draw()}).catch(()=>{})}});
 document.addEventListener('input',e=>{if(e.target.id=='q'){q=e.target.value;results()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='so'){sort=t.value;draw()}
@@ -301,6 +352,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='rw')w
  db.doc('books/'+id).set({t,a}).then(()=>{addBook(id,{t,a});go('b-'+id)}).catch(()=>{$('#ae').textContent='That book couldn’t be saved. Try again.'})}});
 function addBook(id,x){if(by[id])return;by[id]={id,t:String(x.t),a:String(x.a||''),c:'Added'};books.push(by[id])}
 addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day.d&&day.d!=dn()&&!playing())refresh()});
 
 /* phone version: save recordings quietly, one at a time, without getting in the way of playback */
 let kept=0;const off=()=>{const e=$('#off');if(e&&window.RV){e.hidden=false;e.textContent=kept<OFF?`Saving for offline: ${kept} of ${OFF} recordings. Keep the app open on Wi-Fi.`:'All recordings are saved on this device for offline listening.'}};let OFF=0;
@@ -310,7 +362,10 @@ async function keepAll(){const c=await store();if(!c)return;navigator.storage?.p
 (async()=>{
  const get=u=>fetch(u).then(r=>r.json());
  try{[books,CV]=await Promise.all([get('library.json'),get('covers.json').catch(()=>({}))])}catch{$('#app').innerHTML=head('Book recaps','<p>Your shelf didn’t load. Check your connection and reload.</p>');return}
- books.forEach(k=>by[k.id]=k);route();if(window.RV)setTimeout(keepAll,4000);
+ books.forEach(k=>by[k.id]=k);
+ /* books started before progress was tracked: count up to where you stopped */
+ for(const id in pos){const k=by[id],p=pos[id];if(k?.o&&!heard[id]&&k.o[p.i]+p.t>3)hear(k,0,k.o[p.i]+p.t,total(k))}
+ route();if(window.RV)setTimeout(keepAll,4000);
  const C=window.claude;if(!C?.use)return;const use=n=>C.use(n).catch(()=>null);
  use('sample').then(s=>{sample=s;s&&refresh()});use('tts').then(t=>{tts=t});use('assets').then(a=>{assets=a;a&&refresh()});
  db=await use('db');if(!db)return;refresh();

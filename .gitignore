@@ -1,0 +1,5 @@
+maker/node_modules/
+maker/models/
+maker/new.json
+maker/package*.json
+__pycache__/
