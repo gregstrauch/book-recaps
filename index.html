@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Book recaps"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex">
-<style>:root{padding:env(safe-area-inset-top,0px) 0 0}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><script>window.RV="recaps-2aed752a"</script></head><body>
+<style>:root{padding:env(safe-area-inset-top,0px) 0 0}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><script>window.RV="recaps-b384acee"</script></head><body>
 <title>Book recaps</title>
 <meta name="claude:search" content="A personal audiobook recap app, like Deepstash for your own library. Browse a full audiobook library by subject, pick an illustrated cover, listen to three to five key ideas per book in two to eight minutes, search inside the ideas, press one Play button that lines up a hands-free session by length, get a short daily review of ideas from finished books, see how far through each one you are, save books for later and check them off as read. Colorful illustrated covers, aubergine header, tab bar and player.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -147,7 +147,7 @@ function cover(k){const p=pics[k.id],n=k.t.length,c=CV[k.id];
  const g=(x,y,f)=>`<g transform="translate(${c.p[0]+x} ${c.p[1]+y}) scale(${c.p[2]})" style="color:${f}">${c.m}</g>`;
  return`<span class="cv ${z}" style="--a:${c.a};--f:${c.f}"><svg viewBox="0 0 200 200" aria-hidden="true">${c.s}${g(4,5,c.d)}${g(0,0,c.c)}</svg><b>${esc(k.t)}</b></span>`}
 
-const parts=k=>k.r?[{t:'What this book is for',x:k.r.gist},...k.r.points,{t:'Try this week',x:k.r.do}]:[];
+const parts=k=>k.r?[{t:'What this book is for',x:k.r.gist},...k.r.points,{t:'Try this week',x:k.r.do},...(k.r.end?.length?[{t:'The main points again',x:k.r.end.map((e,i)=>`${i+1}. ${e}`).join('\n\n')}]:[])]:[];
 const secs=(k,i)=>k.d?k.d[i]:Math.round(parts(k)[i].x.split(/\s+/).length/2.500);
 const total=k=>parts(k).reduce((n,_,i)=>n+secs(k,i),0),mins=s=>Math.max(1,Math.round(s/60))+' min',mm=s=>{s=Math.max(0,s|0);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 /* progress: each recording is split into 100 slices, and a slice counts only once it has played */
@@ -194,7 +194,8 @@ function mixCard(){const X=lineup(),T=X.reduce((n,x)=>n+x.s,0);
  <div class="up">${X.slice(0,4).map(x=>x.q?`<button data-go="today"><span class="dy">${ic('sun')}</span><span><strong>Today’s review</strong><small>${nIdeas(x.q)} from ${today().every(y=>done[y.id])?'books you’ve finished':'your books'}</small></span><time>${mins(x.s)}</time></button>`:`<button data-b="${esc(x.k.id)}">${cover(x.k)}<span><strong>${esc(x.k.t)}</strong><small>${esc(P&&!P.end&&P.k==x.k?'Playing now':why(x.k))}</small>${going(x.k)?bar(pct(x.k)):''}</span><time>${x.s<55?Math.ceil(x.s/5)*5+' sec':mins(x.s)}</time></button>`).join('')||'<p>You’ve heard every recap. Pick any book below to hear it again.</p>'}</div>
  <div class="row" style="margin:0;justify-content:space-between;align-items:center"><p style="font-size:15px">${len?`${X.length>4?`Then ${X.length-4} more. `:''}Plays about ${mins(Math.max(T,Math.min(len*60,T+(X.length>=7?1e5:0))))}, then stops when a book ends.`:'Plays until you stop it.'}</p><button class="b ln" id="spn">Different books</button></div></div>`}
 const paras=x=>String(x).split(/\n\s*\n/).map(p=>`<p>${esc(p)}</p>`).join('');
-const tile=k=>`<button class="tile" data-b="${esc(k.id)}">${cover(k)}${going(k)?bar(pct(k)):''}<small class="${done[k.id]?'done':going(k)?'go':''}">${done[k.id]?ic('ok')+'Read':(saved[k.id]?ic('mark'):'')+(k.r?(going(k)?pct(k)+'%, '+left(k):mins(total(k))):'No recap yet')}</small></button>`;
+const size=k=>`${k.r.points.length} points, ${mins(total(k)/rate)}`;
+const tile=k=>`<button class="tile" data-b="${esc(k.id)}">${cover(k)}${going(k)?bar(pct(k)):''}<small class="${done[k.id]?'done':going(k)?'go':''}">${done[k.id]?ic('ok')+'Read':(saved[k.id]?ic('mark'):'')+(k.r?(going(k)?pct(k)+'%, '+left(k):size(k)):'No recap yet')}</small></button>`;
 const head=(t,p='',x='')=>`<div class="top in"><div class="w">${x}<h1>${t}</h1>${p}</div></div>`;
 const shelf=(t,list,go,n)=>list.length?`<section class="shelf"><div class="in"><div class="w hd"><h2>${esc(t)}</h2><div style="display:flex;align-items:center;gap:12px">${go?`<button class="all" data-go="${go}">See all ${n}</button>`:''}<span class="ar"><button data-sc="-1" aria-label="Scroll left">${ic('back')}</button><button data-sc="1" aria-label="Scroll right">${ic('fwd')}</button></span></div></div></div><div class="sh cap" tabindex="0" aria-label="${esc(t)}">${list.map(tile).join('')}</div></section>`:'';
 
@@ -217,7 +218,7 @@ function search(){return head('Search','<input id="q" type="search" placeholder=
 function results(){const s=q.trim().toLowerCase(),R=$('#qr');if(!R)return;
  if(s.length<2){R.innerHTML=`<p class="note" style="margin-bottom:14px">Search looks inside the recaps too, so you can find the book that covered something. Try one of these:</p><div class="chips" style="flex-wrap:wrap">${['delegate','bottleneck','hiring','price','sleep','listening','cash','fear','meetings','habit'].map(x=>`<button class="chip" data-q="${x}">${x}</button>`).join('')}</div>`;return}
  const B=books.filter(k=>(k.t+' '+k.a+' '+k.c).toLowerCase().includes(s)),H=[];
- for(const k of books){const P=parts(k);for(let i=0;i<P.length;i++){const a=P[i].t.toLowerCase().includes(s),j=P[i].x.toLowerCase().indexOf(s);if(a||j>=0)H.push({k,i,w:a?0:1,j:Math.max(0,j)})}}
+ for(const k of books){const P=parts(k);for(let i=0;i<k.r?.points.length+2;i++){const a=P[i].t.toLowerCase().includes(s),j=P[i].x.toLowerCase().indexOf(s);if(a||j>=0)H.push({k,i,w:a?0:1,j:Math.max(0,j)})}}
  H.sort((a,b)=>a.w-b.w);
  const snip=h=>{const x=parts(h.k)[h.i].x.replace(/\s+/g,' '),a=Math.max(0,h.j-50);return(a?'…':'')+x.slice(a,a+130)+'…'};
  R.innerHTML=(B.length?`<div class="hd"><h2>${B.length} ${B.length==1?'book':'books'}</h2></div><div class="grid" style="margin-bottom:30px">${B.slice(0,30).map(tile).join('')}</div>`:'')+(H.length?`<div class="hd"><h2>${H.length} ${H.length==1?'idea':'ideas'}</h2></div><div class="hits">${H.slice(0,40).map(h=>`<button class="hit" data-b="${esc(h.k.id)}" data-i="${h.i}">${cover(h.k)}<span><strong>${esc(parts(h.k)[h.i].t)}</strong><small>${esc(h.k.t)}</small><small>${esc(snip(h))}</small></span></button>`).join('')}</div>${H.length>40?'<p class="note" style="margin-top:12px">Showing the first 40. Add a word to narrow it.</p>':''}`:'')||'<p class="note">No matches. Check the spelling or try a shorter word.</p>'}
@@ -231,7 +232,7 @@ function book(k){const P=parts(k),d=done[k.id],p=pos[k.id],c=CATS.find(c=>c[1]==
  if(k.r)body=P.map((x,i)=>`<article class="idea ${i==P.length-1?'act':''}" data-i="${i}" id="part-${i}"><header><div><h3>${esc(x.t)}</h3><small class="${partDone(k,i)?'hd1':''}">${mm(secs(k,i))}${partDone(k,i)?', heard':''}</small></div><button class="pl" data-at="${i}" aria-label="Play ${esc(x.t)}">${ic('play')}</button></header>${paras(x.x)}</article>`).join('')+`<div class="fin"><button class="b ${d?'on':'go'}" data-done="${esc(k.id)}">${ic('ok')}${d?'Read. Tap to undo':'Mark as read'}</button></div>`;
  else if(busy[k.id])body='<p role="status">Writing this recap. It usually takes a minute or two, and you can leave this page open.</p>';
  else body=`<h2>No recap for this one yet</h2><p class="note">${sample?'Claude can write the recap here. It uses your Claude plan and stays on your shelf afterward.':'Recaps are written in the version of this app inside Claude. Ask Claude there to add this book.'}</p>${sample?`<form id="rw"><input id="ra" value="${esc(k.a)}" maxlength="100" placeholder="Author" aria-label="Author"><button class="b go">Write this recap</button></form>`:''}`;
- return`<div class="top in"><div class="w"><button class="back" data-back="subject-${c[0]}">${ic('back')}Back</button><div class="hero">${cover(k)}<div class="t"><div><button class="chip" data-go="subject-${c[0]}" style="margin-bottom:10px">${esc(k.c)}</button><h2>${esc(k.t)}</h2><p>${esc(k.a||'Author not listed')}</p>${big(k)}</div><div class="row">${k.r?`<button class="b go" data-play="${esc(k.id)}">${ic('play')}${going(k)?'Continue, '+left(k):'Listen, '+mins(total(k))}</button>`:''}<button class="b ln" data-save="${esc(k.id)}" aria-pressed="${!!saved[k.id]}">${ic(saved[k.id]?'mark':'line')}${saved[k.id]?'Saved':'Save'}</button><button class="b ${d?'on':'ln'}" data-done="${esc(k.id)}">${ic('ok')}${d?'Read':'Mark as read'}</button>${going(k)&&pct(k)?'<button class="b ln" id="so2">Start over</button>':''}</div></div></div></div></div>
+ return`<div class="top in"><div class="w"><button class="back" data-back="subject-${c[0]}">${ic('back')}Back</button><div class="hero">${cover(k)}<div class="t"><div><button class="chip" data-go="subject-${c[0]}" style="margin-bottom:10px">${esc(k.c)}</button><h2>${esc(k.t)}</h2><p>${esc(k.a||'Author not listed')}</p>${k.r?`<p>${k.r.points.length} main points</p>`:''}${big(k)}</div><div class="row">${k.r?`<button class="b go" data-play="${esc(k.id)}">${ic('play')}${going(k)?'Continue, '+left(k):'Listen, '+mins(total(k)/rate)}</button>`:''}<button class="b ln" data-save="${esc(k.id)}" aria-pressed="${!!saved[k.id]}">${ic(saved[k.id]?'mark':'line')}${saved[k.id]?'Saved':'Save'}</button><button class="b ${d?'on':'ln'}" data-done="${esc(k.id)}">${ic('ok')}${d?'Read':'Mark as read'}</button>${going(k)&&pct(k)?'<button class="b ln" id="so2">Start over</button>':''}</div></div></div></div></div>
  ${k.r?`<div class="toc in"><div class="w chips" aria-label="Jump to an idea">${P.map((x,i)=>`<button class="chip" data-j="${i}">${esc(i==0?'Overview':x.t)}</button>`).join('')}</div></div>`:''}
  <div class="in"><div class="ideas">${k.thin?'<p class="note">This one is based on the publisher’s description, interviews and articles about the book, so expect less depth.</p>':''}${errs[k.id]?`<p class="err" role="alert">${esc(errs[k.id])}</p>`:''}${body}
  ${k.src?.length?`<details><summary>Sources Claude checked</summary>${k.src.filter(s=>/^https:\/\//.test(s.url)).map(s=>`<p><a style="color:var(--hot)" href="${esc(s.url)}">${esc(s.title||s.url)}</a></p>`).join('')}</details>`:''}
@@ -276,7 +277,7 @@ function save(i,t){if(!P||P.q)return;pos[P.k.id]={i,t:t||0,at:Date.now()};ls.set
 let DAY=null;const RATES=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
 const bytes=async f=>{const c=await store(),x=await c?.match(f)||await fetch(f);if(!x.ok)throw 0;return new Uint8Array(await x.arrayBuffer())};
 function frames(d){let p=0,F=[];if(d[0]==73&&d[1]==68)p=10+((d[6]&127)<<21|(d[7]&127)<<14|(d[8]&127)<<7|d[9]&127);while(p<d.length-4&&d[p]==255){F.push(p);const b=RATES[d[p+2]>>4];if(!b)break;p+=72*b*1000/24000+(d[p+2]>>1&1)}F.push(Math.min(p,d.length));return F}
-const INTRO=()=>`audio/intros.mp3?v=${books.filter(k=>k.w).length}`;
+const INTRO=()=>`audio/intros.mp3?v=${books.filter(k=>k.w).length}b`;
 async function joinDay(L){const key=L.map(x=>x.id+x.i).join();if(DAY?.key==key)return DAY;
  let IN=null,IF=null;try{IN=await bytes(INTRO());IF=frames(IN)}catch{}
  const out=[],o=[];let n=0;const add=(d,F,a,b)=>{a=Math.max(0,a);b=Math.min(F.length-1,b);out.push(d.subarray(F[a],F[b]));n+=b-a};
@@ -305,7 +306,7 @@ function start(k,i,t=0,q=null){const x=parts(k);if(!x[i])return;lt=null;const nw
  media();mark();if(!q)setTimeout(ahead,2500)}
 /* loading: straight from the web first, then a full download, then the copy saved on this device */
 let ld=null,url=null;
-const file=k=>`audio/${k.id}.mp3`,store=()=>'caches' in window?caches.open('recaps-audio').catch(()=>null):Promise.resolve(null);
+const file=k=>`audio/${k.f||k.id}.mp3`,store=()=>'caches' in window?caches.open('recaps-audio').catch(()=>null):Promise.resolve(null);
 const can=t=>t<1||au.seekable.length&&au.seekable.end(au.seekable.length-1)>=t-2;
 function seek(t){t=Math.max(0,Math.min(au.duration||t,t));if(!ld||ld.w>0||can(t))au.currentTime=t;else{ld.live=false;ld.to=t;ld.w=1;say('Loading…');attempt(ld,true)}}
 const playIt=()=>au.play().catch(e=>{if(e.name=='NotAllowedError'){say('Tap play to start.');mark()}});
@@ -371,10 +372,10 @@ async function write(id,author){const k=by[id];if(!sample||busy[id])return;busy[
 Book title: ${JSON.stringify(k.t)}
 Author: ${k.a?JSON.stringify(k.a):'not given; identify the best-known book with exactly this title'}
 Rules: Use only ideas you are confident are in this book. ${web?'Search the web to confirm the main ideas if you are not certain. ':''}If you cannot identify the book with confidence, reply {"unknown":true}. Write in your own words, never quote passages. Present contested health, political or financial claims as the author's claims and note briefly where they are disputed. Plain conversational sentences that sound natural read aloud, no markdown, no lists.
-Reply with only JSON: {"author":"...","gist":"2 sentences on what the book is meant to teach","points":[{"t":"short heading","x":"150 to 220 words in 3 or 4 paragraphs separated by \\n\\n: the idea, an example from the book, how to use it"}],"do":"one concrete action for this week, under 45 words"}. Give 4 or 5 points.`,{modelTier:'default',cache:false,...(web?{webSearch:true}:{})});
+Reply with only JSON: {"author":"...","gist":"2 sentences on what the book is meant to teach","points":[{"t":"short heading","x":"150 to 220 words in 3 or 4 paragraphs separated by \\n\\n: the idea, an example from the book, how to use it"}],"do":"one concrete action for this week, under 45 words","end":["for each point in order, one plain sentence of under 14 words that sums it up"]}. Give 4 or 5 points.`,{modelTier:'default',cache:false,...(web?{webSearch:true}:{})});
  const j=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
  if(j.unknown)throw{code:'unknown'};if(!j.gist||!Array.isArray(j.points)||j.points.length<2)throw{code:'invalid_json'};
- const r={gist:String(j.gist),points:j.points.slice(0,6).map(p=>({t:String(p.t),x:String(p.x)})),do:String(j.do||'')},src=(sources||[]).slice(0,6).map(s=>({url:String(s.url),title:String(s.title||'')}));
+ const r={gist:String(j.gist),points:j.points.slice(0,6).map(p=>({t:String(p.t),x:String(p.x)})),do:String(j.do||''),end:Array.isArray(j.end)?j.end.slice(0,6).map(String):[]},src=(sources||[]).slice(0,6).map(s=>({url:String(s.url),title:String(s.title||'')}));
  Object.assign(k,{r,src,a:k.a||String(j.author||'')});delete k.d;delete k.o;delete pos[id];delete heard[id];ls.set('heard',heard);
  if(db)await db.doc('recaps/'+id).set({r,src,a:k.a,at:Date.now()}).catch(()=>{errs[id]='The recap is here now but could not be saved. Copy anything you need before you close this.'})
  }catch(e){k.r=had;errs[id]={unknown:'Claude couldn’t tell which book this is. Add the author’s name and try again.',not_granted:'You’d need to allow this app to use Claude. Reload the page to be asked again.',rate_limited:'Your Claude limit is reached for now. Try again later.'}[e?.code]||'That recap didn’t come through. Try again.'}
@@ -418,7 +419,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day.d&&da
 
 /* phone version: save recordings quietly, one at a time, without getting in the way of playback */
 let kept=0;const off=()=>{const e=$('#off');if(e&&window.RV){e.hidden=false;e.textContent=kept<OFF?`Saving for offline: ${kept} of ${OFF} recordings. Keep the app open on Wi-Fi.`:'All recordings are saved on this device for offline listening.'}};let OFF=0;
-async function keepAll(){const c=await store();if(!c)return;navigator.storage?.persist?.().catch(()=>{});const L=books.filter(k=>k.o);OFF=L.length;let miss=0;const iu=INTRO();try{if(!await c.match(iu)){const x=await fetch(iu);if(x.ok){await c.put(iu,x);for(const q of await c.keys())if(q.url.includes('/intros.mp3')&&!q.url.endsWith(iu.split('?')[1]))c.delete(q)}}}catch{}
+async function keepAll(){const c=await store();if(!c)return;navigator.storage?.persist?.().catch(()=>{});const L=books.filter(k=>k.o);OFF=L.length;let miss=0;const want=new Set(L.map(k=>new URL(file(k),location.href).href));for(const q of await c.keys())if(!q.url.includes('/intros.mp3')&&!want.has(q.url))await c.delete(q);const iu=INTRO();try{if(!await c.match(iu)){const x=await fetch(iu);if(x.ok){await c.put(iu,x);for(const q of await c.keys())if(q.url.includes('/intros.mp3')&&!q.url.endsWith(iu.split('?')[1]))c.delete(q)}}}catch{}
  for(const k of L){const f=file(k);try{if(!await c.match(f)){const old=await caches.match(f);if(old)await c.put(f,old);else{while(ld&&au.readyState<3&&!au.paused)await new Promise(r=>setTimeout(r,1500));const x=await fetch(f);if(x.status!=200)throw 0;await c.put(f,x)}}kept++}catch{if(++miss>4)break}if(kept%5==0||kept==OFF)off()}
  if(kept==OFF)for(const n of await caches.keys())if(n.startsWith('recaps-')&&n!='recaps-audio'&&n!=window.RV)caches.delete(n)}
 (async()=>{
@@ -426,6 +427,7 @@ async function keepAll(){const c=await store();if(!c)return;navigator.storage?.p
  try{[books,CV]=await Promise.all([get('library.json'),get('covers.json').catch(()=>({}))])}catch{$('#app').innerHTML=head('Book recaps','<p>Your shelf didn’t load. Check your connection and reload.</p>');return}
  books.forEach(k=>by[k.id]=k);
  /* books started before progress was tracked: count up to where you stopped */
+ {const rev=ls.get('rev',{});let ch=0;for(const k of books)if(k.v&&rev[k.id]!=k.v){rev[k.id]=k.v;ch=1;delete pos[k.id];delete heard[k.id];for(const s in seen)if(s.startsWith(k.id+'~'))delete seen[s];if(day.L)day.L=day.L.filter(x=>x.id!=k.id)}if(ch)for(const[n,v]of Object.entries({rev,pos,heard,seen,day}))ls.set(n,v)}
  for(const id in pos){const k=by[id],p=pos[id];if(k?.o&&!heard[id]&&k.o[p.i]+p.t>3)hear(k,0,k.o[p.i]+p.t,total(k))}
  route();if(window.RV)setTimeout(keepAll,4000);setTimeout(()=>{const L=today();if(L.length&&!P)joinDay(L).catch(()=>{});ahead()},1500);
  const C=window.claude;if(!C?.use)return;const use=n=>C.use(n).catch(()=>null);

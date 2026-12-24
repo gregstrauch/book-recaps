@@ -7,9 +7,9 @@ ids=[b['id'] for b in L]
 if len(set(ids))!=len(ids): bad.append('duplicate ids')
 if len({C[i]['m'] for i in ids})!=len(ids): bad.append('two books share a main picture')
 for b in L:
-    f=f"audio/{b['id']}.mp3"
+    f=f"audio/{b.get('f',b['id'])}.mp3"
     if not os.path.exists(f) or os.path.getsize(f)<20000: bad.append('no recording: '+b['id'])
-    if len(b['o'])!=len(b['r']['points'])+2 or len(b['d'])!=len(b['o']): bad.append('part times: '+b['id'])
+    if len(b['o'])!=len(b['r']['points'])+2+bool(b['r'].get('end')) or len(b['d'])!=len(b['o']): bad.append('part times: '+b['id'])
 new=sorted([b for b in L if b.get('n')],key=lambda b:b['n']);last=new[-1]['n'] if new else '';new=[b for b in new if b['n']==last][:24]
 srv=subprocess.Popen(['python3','-m','http.server','8142'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 try:

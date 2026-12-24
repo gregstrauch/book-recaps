@@ -17,6 +17,7 @@ To change the app itself, edit `maker/page.html` and run `python3 maker/add_book
 ```json
 [{"title":"","author":"A & B","subject":"Leadership","icon":"main-picture","icon2":"small-picture",
   "gist":"two or three sentences","points":[{"t":"Short heading","x":"para one\n\npara two"}],"do":"one action for this week",
+  "end":["one short sentence for each point, in order"],
   "say":"optional: how to say an odd title","thin":true}]
 ```
 
@@ -27,13 +28,22 @@ To change the app itself, edit `maker/page.html` and run `python3 maker/add_book
 
 ## How recaps are written
 
-- For a business owner who has already heard the book and wants the useful parts back in two or three minutes.
-- Four points, 200 to 350 words in all, then one action small enough to do this week.
+- For a business owner who has already heard the book and wants its main points back.
+- **Length follows the book (Greg's rule from December 24, 2026; it replaces the "four points, 200 to 350 words" in the scheduled job's own instructions).** One point for each main point the book really has, usually 4 to 6 and never more than 8, about 80 to 150 words each, so roughly a minute a point. Then one action small enough to do this week.
+- **Every recording ends with "The main points again" (Greg's rule, December 24, 2026).** `end` holds one plain sentence of about 6 to 14 words for each point, in the same order; the numbers are added automatically.
+- If only a little about the book can be supported, write 3 short points and set `thin`. Never pad and never invent to reach a length.
 - Plain spoken English. It is read aloud: no lists, markdown, links, abbreviations in brackets or long dashes.
 - Your own words. Never copy sentences from the book, a review or another summary.
 - Only ideas you can support from sources about this book. Never invent an example, number or quote. If you can't tell which book it is, or can't find what it says, don't add it: put it in `skipped.json`.
 - Say plainly where a health, money or political claim is disputed. For fiction, give the story's setup and its themes and don't spoil the ending.
 - Never use the words unlock, effortless or elevate, in any form.
+
+## Rewriting books that are already on the shelf
+
+Put text files in `DIR/txt/` (`# book-id`, `@ gist`, `= Point heading`, paragraphs, `! action`) and the closing sentences in `DIR/end/` (`book-id | sentence | sentence`, one per point), then:
+`python3 maker/rewrite.py check DIR`, `python3 maker/rewrite.py record DIR 0 2 & python3 maker/rewrite.py record DIR 1 2` (two workers; delete stale `DIR/out/*.lock` files without a matching `.json` before restarting), `python3 maker/rewrite.py apply DIR`, then `test.py`.
+
+A rewritten book gets `v` (its version) and `f` (its recording's name, `audio/<id>-<v>.mp3`), so phones fetch the new recording instead of the saved old one. The app then clears the half-heard position for that book and keeps its "read" tick. Books without `f` use `audio/<id>.mp3`. `say.json` holds spoken forms of odd titles.
 
 ## Updating the copy inside Claude
 
